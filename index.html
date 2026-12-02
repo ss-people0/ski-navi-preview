@@ -127,6 +127,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sum-main { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.02em; }
 .sum-sub { margin-top: 3px; color: var(--muted); font-size: 0.84rem; font-weight: 600; }
 .notice { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: #fff7e6; color: #7a5a12; font-size: 0.84rem; line-height: 1.45; }
+.tag.closed { background: #fde8e8; color: #b3363b; }
+.closed-note { color: #b3363b !important; font-weight: 700; }
+.step.is-closed .step-ic { background: #fbe9ea; }
+.statusline { margin: 8px 4px 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
+.statusline a { color: var(--blue-dark); font-weight: 700; }
+.notice.closed { background: #fff0f0; color: #8a2b2f; }
 .notice button { margin-top: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 700; }
 
 .steps { margin: 10px 0 0; padding: 0; list-style: none; }
@@ -170,6 +176,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .picker-list small { color: var(--muted); font-size: 0.8rem; }
 .picker-empty { padding: 28px 6px; color: var(--muted); text-align: center; }
 
+/* 이동 기록 화면 */
+.rec-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 4px calc(16px + env(safe-area-inset-bottom)); }
+.rec-list { margin: 0 0 8px; padding: 0; list-style: none; }
+.rec-list li { padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 0.9rem; line-height: 1.5; }
+.rec-list b { display: block; margin-bottom: 2px; font-size: 0.8rem; color: var(--blue-dark); }
+.rec-main { width: 100%; min-height: 52px; margin-top: 10px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-size: 1rem; font-weight: 800; }
+.rec-main.stop { background: var(--alert); }
+.rec-main:disabled, .rec-sub:disabled { opacity: 0.6; }
+.rec-sub { min-height: 48px; padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-weight: 700; }
+.rec-sub.quiet { width: 100%; margin-top: 18px; color: var(--muted); }
+.rec-row { display: flex; gap: 8px; margin-top: 10px; }
+.rec-row .rec-main { margin-top: 0; }
+.rec-file { display: block; margin-top: 10px; padding: 14px; border: 2px dashed var(--line); border-radius: 18px; text-align: center; font-weight: 700; color: var(--blue-dark); cursor: pointer; }
+.rec-file input { display: none; }
+.rec-h { margin: 22px 2px 4px; font-size: 0.95rem; }
+.rec-mine { margin: 0; padding: 0; list-style: none; }
+.rec-mine li { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.rec-mine button { min-height: 36px; padding: 0 14px; border: 1px solid #f1c5c7; border-radius: 999px; background: #fff3f3; color: var(--alert); font-weight: 700; }
+.notice button { margin: 4px 6px 0 0; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (min-width: 900px) {
   #app { max-width: 980px; margin: 0 auto; }
@@ -186,6 +212,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <span>용평 길안내</span>
     </div>
     <div class="bar-actions">
+      <button class="icon-btn" id="recBtn" type="button" aria-label="지도 개선 참여(이동 기록)" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none"/><circle cx="12" cy="12" r="3" fill="#d94a4f" stroke="none"/></svg>
+      </button>
       <button class="icon-btn" id="locateBtn" type="button" aria-label="내 위치로 출발지 정하기">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5" fill="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
       </button>
@@ -216,6 +245,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <span><i style="background:#3d7be8"></i>중급</span>
       <span><i style="background:#2b2d42"></i>상급</span>
       <span><i style="background:#d94a4f"></i>최상급</span>
+      <span id="legendClosed" hidden><i style="background:#b2aecd"></i>아직 안 열었어요</span>
     </div>
     <div class="attr">© OpenStreetMap contributors · Xionia · Mapzen/AWS 지형</div>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -235,7 +265,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
       </div>
       <div class="opts">
         <div class="seg" id="skillSeg" role="group" aria-label="내 실력"></div>
+        <div class="seg" id="openSeg" role="group" aria-label="길 고르는 범위" hidden></div>
       </div>
+      <p class="statusline" id="statusLine" hidden></p>
       <div id="result"></div>
     </div>
   </section>
@@ -754,6 +786,7 @@ const NaviMap = (() => {
   const view = { s: 0.15, tx: 0, ty: 0, rot: true };
   let W = 0, H = 0, dpr = 1, fitMode = 'all', rafId = 0;
   let snowPath, skiPaths, linkPath, liftPath, labels = [], stations = [];
+  let closedPaths = { ski: null, lift: null };
   let route = null, activeStep = -1, endpoints = { from: null, to: null }, gps = null, selected = null, onTap = () => {};
   let bounds = null;
 
@@ -859,6 +892,19 @@ const NaviMap = (() => {
     }
     activeStep = -1; redraw();
   }
+  // 지금 닫힌 슬로프·리프트(식별자 모음)를 지도에 회색으로 보여 준다. 현황을 모르면 빈 모음.
+  function setClosed(keys) {
+    const ski = [], lift = [];
+    if (keys && keys.size) {
+      for (const g of Object.values(GM)) {
+        const key = gStatus(g);
+        if (!key || !keys.has(key)) continue;
+        (g.kind === 'lift' ? lift : ski).push(g.coords);
+      }
+    }
+    closedPaths = { ski: ski.length ? pathOf(ski) : null, lift: lift.length ? pathOf(lift) : null };
+    redraw();
+  }
   function setActiveStep(i) { activeStep = i; redraw(); }
   function setEndpoints(from, to) { endpoints = { from, to }; redraw(); }
   function setGps(pos) { gps = pos ? toW(pos.lon, pos.lat) : null; redraw(); }
@@ -894,6 +940,8 @@ const NaviMap = (() => {
     }
     ctx.setLineDash([7 / s, 5 / s]); ctx.lineWidth = 2 / s; ctx.strokeStyle = '#6b6f8d'; ctx.stroke(liftPath);
     ctx.setLineDash([]);
+    if (closedPaths.ski) { ctx.lineWidth = 3 / s; ctx.strokeStyle = 'rgba(178,174,205,0.96)'; ctx.stroke(closedPaths.ski); }
+    if (closedPaths.lift) { ctx.setLineDash([7 / s, 5 / s]); ctx.lineWidth = 2.2 / s; ctx.strokeStyle = 'rgba(205,201,224,0.98)'; ctx.stroke(closedPaths.lift); ctx.setLineDash([]); }
 
     if (route) {
       strokeRoute(10, 'rgba(255,255,255,0.95)', s);
@@ -1058,7 +1106,7 @@ const NaviMap = (() => {
     resize();
   }
   return {
-    init, resize, fit, fitRoute, setRoute, setActiveStep, setEndpoints, setGps, setSelected, setRot,
+    init, resize, fit, fitRoute, setRoute, setClosed, setActiveStep, setEndpoints, setGps, setSelected, setRot,
     getRot: () => view.rot, zoomBy: (f) => zoomAt(f, W / 2, H / 2),
     // 내 위치에서 가장 가까운 지점 찾기: 경도·위도 -> {id, meters}
     nearestStation(lon, lat) {
@@ -1067,6 +1115,88 @@ const NaviMap = (() => {
       return best ? { id: best.id, meters: bd } : null;
     },
   };
+})();
+
+</script>
+<script>
+// 슬로프·리프트 운영 현황: CCTV 사이트가 모으는 slopes.json을 읽어 "지금 닫힌 곳"을 알려 준다.
+// STATUS_CFG = {url, resortId, link}. url이 비어 있으면 이 기능은 꺼진다.
+// 원칙: 오늘 값이 아니거나 읽지 못하면 아무것도 단정하지 않는다(틀린 안내보다 안내 없음이 낫다).
+const SlopeStatus = (() => {
+  const REFRESH_MS = 10 * 60 * 1000;        // 서버 캐시와 같은 10분
+  const TZ = 'Asia/Seoul';
+  const listeners = new Set();
+  const unknown = (reason) => ({ known: false, reason, closed: new Set(), period: null, asOf: null });
+  let model = unknown('아직 받지 못했어요');
+
+  // CCTV 쪽 이름 → 길안내 식별자. 길안내의 STATUS(식별자→한글 이름)를 거꾸로 써서 표를 따로 만들지 않는다.
+  const SLOPE_KEY = new Map(), LIFT_KEY = new Map([['발왕산케이블카', 'L:gondola']]);
+  for (const [key, name] of Object.entries(STATUS)) {
+    const plain = name.replace(/\s*\(.*\)$/, '');                       // '레인보우2 (세부 그래프 보류)' → '레인보우2'
+    if (key.startsWith('S:')) SLOPE_KEY.set(plain, key);
+    else LIFT_KEY.set(plain.replace(/ 리프트$/, ''), key);               // '레드 리프트' → '레드'
+  }
+
+  const kst = (date = new Date()) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+      .formatToParts(date).map((x) => [x.type, x.value]));
+    return { day: `${p.year}-${p.month}-${p.day}`, minutes: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+  };
+  const range = (hours, label) => {
+    const h = (hours || []).find((x) => x.label === label && !x.off);
+    const m = h && /(\d{1,2}):(\d{2})\s*[~\-–]\s*(\d{1,2}):(\d{2})/.exec(h.value || '');
+    return m ? [Number(m[1]) * 60 + Number(m[2]), Number(m[3]) * 60 + Number(m[4])] : null;
+  };
+  const within = (r, t) => Boolean(r) && t >= r[0] && t < r[1];
+
+  // 지금이 주간인지 야간인지(둘 다 아니면 운영 시간이 아니다)
+  function periodOf(resort, minutes) {
+    if (within(range(resort.hours, '주간'), minutes)) return 'day';
+    if (resort.nightOpen !== false && within(range(resort.hours, '야간'), minutes)) return 'night';
+    return 'off';
+  }
+
+  function compute(file, now = new Date()) {
+    const resort = (file.resorts || []).find((r) => r.id === STATUS_CFG.resortId);
+    const t = kst(now);
+    if (!resort) return unknown('이 스키장의 현황이 없어요');
+    if (!['ok', 'partial'].includes(resort.status)) return unknown('현황을 받지 못했어요');
+    if (resort.sourceDate !== t.day) return unknown('오늘 현황이 아직 올라오지 않았어요');
+    const period = periodOf(resort, t.minutes);
+    const closed = new Set();
+    if (period !== 'off') {
+      for (const row of resort.slopes || []) { const k = SLOPE_KEY.get(row.name); if (k && row[period] === 'CLOSE') closed.add(k); }
+      for (const row of resort.lifts || []) { const k = LIFT_KEY.get(row.name); if (k && row[period] === 'CLOSE') closed.add(k); }
+    }
+    return { known: true, period, closed, asOf: resort.fetchedAt, reason: '' };
+  }
+
+  async function refresh() {
+    try {
+      const res = await fetch(STATUS_CFG.url, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(res.status);
+      model = compute(await res.json());
+    } catch { model = unknown('현황을 받지 못했어요'); }
+    listeners.forEach((fn) => fn(model));
+  }
+
+  const enabled = () => Boolean(STATUS_CFG && STATUS_CFG.url);
+  function start() {
+    if (!enabled()) return;
+    refresh();
+    setInterval(refresh, REFRESH_MS);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+  }
+
+  // 간선이 지나는 닫힌 시설 이름들(없으면 빈 배열)
+  const closedNamesOf = (edge) => (model.known ? edge.requires.filter((k) => model.closed.has(k)).map((k) => STATUS[k].replace(/\s*\(.*\)$/, '')) : []);
+  const timeLabel = () => {
+    if (!model.asOf) return '';
+    const p = kst(new Date(model.asOf));
+    return `${String(Math.floor(p.minutes / 60)).padStart(2, '0')}:${String(p.minutes % 60).padStart(2, '0')}`;
+  };
+
+  return { enabled, start, compute, get: () => model, subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, closedNamesOf, timeLabel };
 })();
 
 </script>
@@ -1117,11 +1247,12 @@ function eleNote(fromId, toId) {
 
 function stepOf(e, meters) {
   const from = N[e.from].name, to = N[e.to].name;
-  if (e.kind === 'lift') return { kind: 'lift', title: `${e.name} 타기`, sub: `${from} → ${to}`, ele: eleNote(e.from, e.to), meters, edges: [e] };
+  const closedNames = SlopeStatus.closedNamesOf(e);   // 지금 닫힌 슬로프·리프트 이름(현황을 모르면 빈 목록)
+  if (e.kind === 'lift') return { kind: 'lift', title: `${e.name} 타기`, sub: `${from} → ${to}`, ele: eleNote(e.from, e.to), meters, edges: [e], closedNames };
   if (e.kind === 'walk') return { kind: 'walk', title: '걸어서 이동', sub: `${from} → ${to}`, ele: eleNote(e.from, e.to), meters, edges: [e], guess: true };
   return {
     kind: 'ski', title: e.name, level: e.level, sub: `${levelName(e.level)} · ${from} → ${to}`, ele: eleNote(e.from, e.to), meters, edges: [e],
-    guess: e.confidence === 'C' || e.level == null,
+    guess: e.confidence === 'C' || e.level == null, closedNames,
   };
 }
 
@@ -1164,12 +1295,15 @@ function stepIndexOfEdges(steps) {
  * 성공: {ok:true, path, steps, segments, points, stats}
  * 실패: {ok:false, reason:'same'|'none', needSkill}  (needSkill: 더 어려운 난이도를 허용하면 갈 수 있을 때 그 실력)
  */
-function planRoute(from, to, skillKey) {
+function planRoute(from, to, skillKey, { onlyOpen = false } = {}) {
   const a = from.anchor, b = to.anchor;
   if (a === b) return { ok: false, reason: 'same' };
   const idx = SKILLS.findIndex((s) => s.key === skillKey);
-  const attempt = (level) => solve(a, b, { level, priority: 'easy', provisional: true });
+  const model = SlopeStatus.get();
+  const closed = onlyOpen && model.known ? [...model.closed] : [];
+  const attempt = (level, avoid = closed) => solve(a, b, { level, priority: 'easy', provisional: true, closed: avoid });
   const r = attempt(SKILLS[idx].level);
+  if (!r && closed.length && attempt(SKILLS[idx].level, [])) return { ok: false, reason: 'closed' };   // 닫힌 곳을 지나야만 갈 수 있다
   if (!r) {
     for (let i = idx + 1; i < SKILLS.length; i++) {
       if (attempt(SKILLS[i].level)) return { ok: false, reason: 'none', needSkill: SKILLS[i] };
@@ -1191,9 +1325,155 @@ function planRoute(from, to, skillKey) {
       hardest: hardest >= 0 ? LEVEL[hardest] : null,
       down: dropOf(steps, 'ski'),
       hasGuess: steps.some((s) => s.guess),
+      closedNames: [...new Set(steps.flatMap((s) => s.closedNames || []))],
     },
   };
 }
+
+</script>
+<script>
+const STATUS_CFG={"url":"https://ss-people0.github.io/ski-cctv/data/slopes.json","resortId":"yongpyong","link":"https://ss-people0.github.io/ski-cctv/"};
+</script>
+<script>
+const COLLECTOR={"endpoint":"","resort":"yongpyong","bbox":[128.632,37.596,128.722,37.66],"contact":"","consentVersion":"2026-12-02-draft"};
+</script>
+<script>
+// 이동 기록: 동의한 사용자의 위치를 모아 스키장 안의 것만 골라 서버로 보낸다. GPX 파일도 같은 길로 보낸다.
+// COLLECTOR = {endpoint, resort, bbox, contact, consentVersion}. endpoint가 비어 있으면 이 기능은 꺼진다.
+const Recorder = (() => {
+  const TRIM_S = 120;            // 시작·끝 2분은 보내지 않는다(숙소·주차장 근처 위치 보호)
+  const MAX_ACC_M = 30, MAX_POINTS = 20000, MIN_GAP_MS = 1000, SNAPSHOT_EVERY = 30;
+  const KEY = { consent: 'ypnavi.consent', draft: 'ypnavi.rec.draft', uploads: 'ypnavi.uploads' };
+  const KX = 88000, KY = 111200;
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch { /* 저장이 막혀도 기록은 된다 */ } },
+  };
+
+  const enabled = () => Boolean(COLLECTOR && COLLECTOR.endpoint);
+  const hasConsent = () => store.get(KEY.consent, null)?.v === COLLECTOR.consentVersion;
+  const giveConsent = () => store.set(KEY.consent, { v: COLLECTOR.consentVersion, at: new Date().toISOString().slice(0, 10) });
+  const withdrawConsent = () => { store.del(KEY.consent); store.del(KEY.draft); };
+
+  const inBox = (lon, lat) => lon >= COLLECTOR.bbox[0] && lon <= COLLECTOR.bbox[2] && lat >= COLLECTOR.bbox[1] && lat <= COLLECTOR.bbox[3];
+  const meters = (a, b) => Math.hypot((a.lon - b.lon) * KX, (a.lat - b.lat) * KY);
+  const localDay = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+  // ───── 기록 상태 ─────
+  let points = [], watchId = null, wakeLock = null, startedAt = 0, lastT = 0, lastError = '';
+  const listeners = new Set();
+  const emit = () => listeners.forEach((fn) => fn(status()));
+  function pathMeters(list) { let m = 0; for (let i = 1; i < list.length; i++) m += meters(list[i - 1], list[i]); return m; }
+  const status = () => ({
+    recording: watchId !== null, points: points.length, meters: Math.round(pathMeters(points)),
+    seconds: points.length ? Math.round((points[points.length - 1].t - points[0].t) / 1000) : 0,
+    hasDraft: store.get(KEY.draft, null) !== null, error: lastError,
+  });
+
+  function onFix(pos) {
+    const c = pos.coords, t = pos.timestamp;
+    if (c.accuracy > MAX_ACC_M || t - lastT < MIN_GAP_MS || points.length >= MAX_POINTS) return;
+    lastT = t; lastError = '';
+    points.push({ t, lon: c.longitude, lat: c.latitude, acc: Math.round(c.accuracy), spd: c.speed == null ? -1 : Math.round(c.speed * 10) });
+    if (points.length % SNAPSHOT_EVERY === 0) store.set(KEY.draft, { startedAt, points });   // 새로고침·앱 전환 뒤에도 이어서 보낼 수 있게
+    emit();
+  }
+  function onError(err) { lastError = err.code === 1 ? '위치 권한이 꺼져 있어요' : '위치를 받지 못하고 있어요'; emit(); }
+
+  async function holdScreen() {            // 화면이 꺼지면 위치 기록이 끊기므로 켜 둔다(지원하는 기기에서만)
+    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch { wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && watchId !== null) holdScreen(); });
+
+  function start() {
+    if (!navigator.geolocation) throw new Error('이 기기에서는 위치를 쓸 수 없어요');
+    if (watchId !== null) return;
+    points = []; lastT = 0; lastError = ''; startedAt = Date.now();
+    watchId = navigator.geolocation.watchPosition(onFix, onError, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+    holdScreen(); emit();
+  }
+  function stop() {
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+    try { if (wakeLock) wakeLock.release(); } catch { /* 이미 풀렸다 */ }
+    wakeLock = null;
+    store.set(KEY.draft, { startedAt, points });
+    emit();
+    return points;
+  }
+
+  // ───── 보낼 형태로 만들기 ─────
+  // 스키장 안의 점만, 시작·끝 TRIM_S초는 빼고, 앞 점과의 차이 값으로 줄인다. 못 만들면 null.
+  function prepare(list, src = 'live') {
+    const inside = list.filter((p) => inBox(p.lon, p.lat));
+    if (inside.length < 2) return null;
+    const t0 = inside[0].t, t1 = inside[inside.length - 1].t;
+    const kept = inside.filter((p) => p.t - t0 >= TRIM_S * 1000 && t1 - p.t >= TRIM_S * 1000);
+    if (kept.length < 30) return null;
+    let pt = 0, plon = 0, plat = 0;
+    const pts = kept.map((p, i) => {
+      const lon = Math.round(p.lon * 1e6), lat = Math.round(p.lat * 1e6);
+      const row = i === 0 ? [0, lon, lat, p.acc, p.spd] : [p.t - pt, lon - plon, lat - plat, p.acc, p.spd];
+      pt = p.t; plon = lon; plat = lat;
+      return row;
+    });
+    return { v: 1, resort: COLLECTOR.resort, consent: COLLECTOR.consentVersion, day: localDay(kept[0].t), src, pts,
+      summary: { n: kept.length, meters: Math.round(pathMeters(kept)), day: localDay(kept[0].t) } };
+  }
+
+  // GPX(여러 앱이 내보내는 기록 파일)를 점 목록으로
+  function parseGpx(text) {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error('GPX 파일을 읽을 수 없어요');
+    const out = [];
+    for (const el of doc.getElementsByTagName('trkpt')) {
+      const lat = parseFloat(el.getAttribute('lat')), lon = parseFloat(el.getAttribute('lon'));
+      const timeEl = el.getElementsByTagName('time')[0];
+      const t = timeEl ? Date.parse(timeEl.textContent) : NaN;
+      if (Number.isFinite(lat) && Number.isFinite(lon) && Number.isFinite(t)) out.push({ t, lon, lat, acc: 5, spd: -1 });   // GPX에는 정확도가 없어 5m로 둔다
+    }
+    out.sort((a, b) => a.t - b.t);
+    const thin = out.filter((p, i) => i === 0 || p.t - out[i - 1].t >= MIN_GAP_MS);   // 1초보다 촘촘한 기록은 솎는다
+    if (thin.length < 30) throw new Error('시간이 들어 있는 기록 점이 너무 적어요');
+    return thin.slice(0, MAX_POINTS);
+  }
+
+  // ───── 보내기·내 기록 ─────
+  const uploads = () => store.get(KEY.uploads, []);
+  async function upload(payload) {
+    const { summary, ...body } = payload;
+    let res;
+    try { res = await fetch(`${COLLECTOR.endpoint}/v1/tracks`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
+    catch { throw new Error('인터넷에 연결되어 있지 않아요. 연결된 뒤 다시 보내 주세요'); }
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.ok) throw new Error(out.error || '보내지 못했어요. 잠시 뒤 다시 시도해 주세요');
+    store.set(KEY.uploads, [...uploads(), { id: out.id, token: out.deleteToken, day: body.day, n: out.saved }]);
+    store.del(KEY.draft); points = []; emit();
+    return out;
+  }
+  async function remove(id) {
+    const item = uploads().find((u) => u.id === id);
+    if (!item) return;
+    const res = await fetch(`${COLLECTOR.endpoint}/v1/tracks/${id}`, { method: 'DELETE', headers: { 'x-delete-token': item.token } }).catch(() => null);
+    if (!res || !res.ok) throw new Error('지우지 못했어요. 인터넷 연결을 확인해 주세요');
+    store.set(KEY.uploads, uploads().filter((u) => u.id !== id));
+  }
+
+  function restoreDraft() {      // 새로고침 등으로 끊긴 기록이 남아 있으면 불러온다
+    const d = store.get(KEY.draft, null);
+    if (d && Array.isArray(d.points) && d.points.length) { points = d.points; startedAt = d.startedAt; return true; }
+    return false;
+  }
+  const currentPoints = () => points;
+
+  return {
+    enabled, hasConsent, giveConsent, withdrawConsent, start, stop, status, prepare, parseGpx, upload, remove, uploads, restoreDraft, currentPoints,
+    discardDraft: () => { points = []; store.del(KEY.draft); emit(); },
+    subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+})();
 
 </script>
 <script>
@@ -1213,6 +1493,7 @@ function planRoute(from, to, skillKey) {
   };
 
   const state = {
+    onlyOpen: store.get('ypnavi.onlyOpen', '0') === '1',
     from: null, to: null, plan: null, activeStep: -1,
     skill: SKILLS.some((s) => s.key === store.get('ypnavi.skill', '')) ? store.get('ypnavi.skill', '') : 'intermediate',
     pickTarget: null, pickCat: '전체', selected: null,
@@ -1254,7 +1535,7 @@ function planRoute(from, to, skillKey) {
   function recompute() {
     state.activeStep = -1;
     if (!state.from || !state.to) { state.plan = null; NaviMap.setRoute(null); renderResult(); return; }
-    state.plan = planRoute(state.from, state.to, state.skill);
+    state.plan = planRoute(state.from, state.to, state.skill, { onlyOpen: state.onlyOpen });
     NaviMap.setRoute(state.plan.ok ? state.plan : null);
     renderResult();
     if (state.plan.ok) requestAnimationFrame(() => NaviMap.fitRoute());
@@ -1271,14 +1552,16 @@ function planRoute(from, to, skillKey) {
     const sub = [`총 ${km(s.meters)}`, s.down ? `슬로프로 ${s.down}m 내려가요` : '', s.hardest ? `가장 어려운 구간 ${s.hardest}` : ''].filter(Boolean).join(' · ');
     el.innerHTML = `
       <div class="summary"><div class="sum-main">${esc(head)}</div><div class="sum-sub">${esc(sub)}</div></div>
+      ${s.closedNames.length ? `<div class="notice closed"><b>아직 열지 않은 곳이 있어요</b> (${esc(s.closedNames.join(' · '))})<br><button type="button" data-open-only="1">열린 길만 다시 찾기</button></div>` : ''}
       <ol class="steps">${plan.steps.map(stepHtml).join('')}</ol>
       <p class="foot">${s.hasGuess ? '<b>추정</b> 표시는 지도 선이 없거나 확인되지 않은 구간이에요. ' : ''}시범 서비스예요. 현장 안내판과 직원 안내를 먼저 따라 주세요.</p>`;
   }
   function stepHtml(st, i) {
     const dot = st.kind === 'ski' ? `<span class="lv" style="background:${st.level == null ? '#9aa0b8' : LV_COLORS[st.level]}"></span>` : '';
-    return `<li><button type="button" class="step" data-step="${i}" aria-current="${i === state.activeStep}">
+    const closed = st.closedNames && st.closedNames.length;
+    return `<li><button type="button" class="step${closed ? ' is-closed' : ''}" data-step="${i}" aria-current="${i === state.activeStep}">
       <span class="step-ic">${ICONS[st.kind]}</span>
-      <span class="step-text"><b>${dot}${esc(st.title)}${st.guess ? '<span class="tag">추정</span>' : ''}</b><small>${esc(st.sub)}</small>${st.ele ? `<small class="ele">${esc(st.ele)}</small>` : ''}</span>
+      <span class="step-text"><b>${dot}${esc(st.title)}${closed ? '<span class="tag closed">아직 열지 않았어요</span>' : ''}${st.guess ? '<span class="tag">추정</span>' : ''}</b><small>${esc(st.sub)}</small>${closed ? `<small class="closed-note">아직 열지 않은 곳: ${esc(st.closedNames.join(' · '))}</small>` : ''}${st.ele ? `<small class="ele">${esc(st.ele)}</small>` : ''}</span>
       <span class="step-meta">${km(st.meters)}</span></button></li>`;
   }
   function emptyHint() {
@@ -1287,6 +1570,7 @@ function planRoute(from, to, skillKey) {
     return `<p class="hint">출발지와 도착지를 고르면 갈 수 있는 길을 알려드려요. 지도의 점을 눌러 고를 수도 있어요.</p><div class="quick">${quick}</div>`;
   }
   function failHint(plan) {
+    if (plan.reason === 'closed') return '<div class="notice closed">지금 열려 있는 길만으로는 갈 수 없어요.<br><button type="button" data-open-only="0">모든 길 보기</button></div>';
     if (plan.reason === 'same') return '<p class="hint">출발지와 도착지가 같아요. 도착지를 바꿔 주세요.</p>';
     if (plan.needSkill) {
       return `<div class="notice">지금 실력으로는 갈 수 있는 길이 없어요. <b>${esc(plan.needSkill.label)}</b> 코스까지 포함하면 갈 수 있어요.
@@ -1303,6 +1587,8 @@ function planRoute(from, to, skillKey) {
       document.querySelectorAll('.step').forEach((b) => b.setAttribute('aria-current', String(+b.dataset.step === state.activeStep)));
       return;
     }
+    const oo = ev.target.closest('[data-open-only]');
+    if (oo) { setOnlyOpen(oo.dataset.openOnly === '1'); return; }
     const up = ev.target.closest('[data-skill-up]');
     if (up) { state.skill = up.dataset.skillUp; store.set('ypnavi.skill', state.skill); renderSegs(); recompute(); return; }
     const q = ev.target.closest('[data-quick]');
@@ -1387,7 +1673,127 @@ function planRoute(from, to, skillKey) {
 
   // ───── 시작 ─────
   NaviMap.init({ tap: onMapTap, rot: store.get('ypnavi.rot', '1') === '1' });
-  renderSegs(); renderFields(); renderResult();
+  // ───── 운영 현황(CCTV 사이트의 슬로프 현황) ─────
+  function setOnlyOpen(v) { state.onlyOpen = v; store.set('ypnavi.onlyOpen', v ? '1' : '0'); renderStatus(); recompute(); }
+  $('openSeg').addEventListener('click', (ev) => { const b = ev.target.closest('[data-open]'); if (b) setOnlyOpen(b.dataset.open === '1'); });
+  function renderStatus() {
+    const m = SlopeStatus.get(), line = $('statusLine'), seg = $('openSeg');
+    NaviMap.setClosed(m.known ? m.closed : new Set());
+    $('legendClosed').hidden = !(m.known && m.closed.size);
+    if (!SlopeStatus.enabled()) { line.hidden = true; seg.hidden = true; return; }
+    const link = `<a href="${esc(STATUS_CFG.link)}" target="_blank" rel="noopener">CCTV에서 보기</a>`;
+    if (!m.known) { seg.hidden = true; line.hidden = false; line.innerHTML = `운영 현황: ${esc(m.reason)}. 열었는지는 ${link}에서 확인해 주세요.`; return; }
+    if (m.period === 'off') { seg.hidden = true; line.hidden = false; line.innerHTML = `지금은 운영 시간이 아니에요. ${link}`; return; }
+    seg.hidden = false;
+    seg.innerHTML = [['0', '모든 길'], ['1', '열린 길만']].map(([v, t]) => `<button type="button" data-open="${v}" aria-pressed="${(v === '1') === state.onlyOpen}">${t}</button>`).join('');
+    line.hidden = false;
+    line.innerHTML = `${m.period === 'night' ? '야간' : '주간'} 운영 현황 · 오늘 ${esc(SlopeStatus.timeLabel())} 기준 · 닫힌 곳은 지도에 회색으로 보여요 · ${link}`;
+  }
+  SlopeStatus.subscribe(() => { renderStatus(); recompute(); });
+
+  renderSegs(); renderFields(); renderResult(); renderStatus(); SlopeStatus.start();
+})();
+
+</script>
+<script>
+// 기록 화면: 동의 → 기록 → 확인 후 보내기, GPX 올리기, 내 기록 삭제. COLLECTOR.endpoint가 비어 있으면 아무것도 보이지 않는다.
+(() => {
+  if (!Recorder.enabled()) return;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtTime = (s) => `${Math.floor(s / 3600) ? Math.floor(s / 3600) + '시간 ' : ''}${Math.floor((s % 3600) / 60)}분 ${s % 60}초`;
+  const km = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${m}m`);
+
+  const sheet = document.createElement('div');
+  sheet.className = 'picker'; sheet.id = 'recSheet'; sheet.hidden = true;
+  sheet.innerHTML = '<div class="picker-sheet" role="dialog" aria-modal="true" aria-label="지도 개선 참여"><div class="picker-head"><h2>지도 개선 참여 (베타)</h2><button class="icon-btn" id="recClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg></button></div><div class="rec-body" id="recBody"></div></div>';
+  document.body.appendChild(sheet);
+
+  let pending = null, message = '', busy = false;
+
+  function consentView() {
+    return `<ul class="rec-list">
+      <li><b>받는 것</b>스키장 안에서 움직인 위치 기록(위치·정확도·속도·시간)이에요. 이름, 전화번호, 계정, 기기 정보는 받지 않아요.</li>
+      <li><b>쓰는 곳</b>슬로프 위치와 눈이 있는 범위를 더 정확하게 고치는 데만 써요.</li>
+      <li><b>보내지 않는 것</b>스키장 밖 위치와 기록의 처음·끝 2분은 보내지 않아요.</li>
+      <li><b>언제 보내나요</b>기록을 끝내고 내용을 확인한 뒤 직접 "보내기"를 눌렀을 때만 보내요.</li>
+      <li><b>보관</b>받은 날부터 1년 보관한 뒤 지워요.</li>
+      <li><b>삭제</b>보낸 기록은 이 화면의 "내 기록"에서 바로 지울 수 있어요. 기기를 바꿨거나 기록이 사라졌다면 ${esc(COLLECTOR.contact)}로 알려 주세요.</li>
+      <li><b>그만두기</b>언제든 이 화면에서 동의를 거둘 수 있어요.</li></ul>
+      <p class="foot">화면을 켜 두고 타야 기록이 끊기지 않아요. 배터리를 많이 써요.</p>
+      <button class="rec-main" type="button" data-act="consent">동의하고 시작할게요</button>`;
+  }
+
+  function mainView() {
+    const st = Recorder.status();
+    let html = message ? `<div class="notice">${esc(message)}</div>` : '';
+    if (pending) {
+      const s = pending.summary;
+      html += `<div class="summary"><div class="sum-main">${esc(s.day)} · ${s.n.toLocaleString()}개 점 · ${km(s.meters)}</div>
+        <div class="sum-sub">스키장 안의 기록만, 처음·끝 2분을 뺀 내용이에요. 보내시겠어요?</div></div>
+        <div class="rec-row"><button class="rec-main" type="button" data-act="send" ${busy ? 'disabled' : ''}>${busy ? '보내는 중…' : '보내기'}</button>
+        <button class="rec-sub" type="button" data-act="discard" ${busy ? 'disabled' : ''}>버리기</button></div>`;
+    } else if (st.recording) {
+      html += `<div class="summary"><div class="sum-main">기록 중 · ${fmtTime(st.seconds)}</div><div class="sum-sub">${st.points.toLocaleString()}개 점 · ${km(st.meters)}${st.error ? ' · ' + esc(st.error) : ''}</div></div>
+        <p class="foot">화면을 켜 두세요. 끝나면 아래 버튼을 눌러 주세요.</p>
+        <button class="rec-main stop" type="button" data-act="stop">기록 끝내기</button>`;
+    } else {
+      if (st.hasDraft && st.points) html += `<div class="notice">끝나지 않은 기록이 있어요(${st.points.toLocaleString()}개 점). <button type="button" data-act="resume-draft">확인하고 보내기</button> <button type="button" data-act="discard-draft">버리기</button></div>`;
+      html += `<button class="rec-main" type="button" data-act="start">기록 시작</button>
+        <label class="rec-file">GPX 파일 올리기<input type="file" id="recFile" accept=".gpx,application/gpx+xml,text/xml,application/xml"></label>
+        <p class="foot">다른 앱(스트라바, 슬로프스, 스마트워치 등)으로 기록한 GPX 파일도 같은 방식으로 보낼 수 있어요.</p>`;
+    }
+    const mine = Recorder.uploads();
+    html += `<h3 class="rec-h">내 기록</h3>` + (mine.length
+      ? `<ul class="rec-mine">${mine.map((u) => `<li><span>${esc(u.day)} · ${u.n.toLocaleString()}개 점</span><button type="button" data-del="${esc(u.id)}">삭제</button></li>`).join('')}</ul>`
+      : '<p class="foot">아직 보낸 기록이 없어요.</p>');
+    html += `<button class="rec-sub quiet" type="button" data-act="withdraw">동의 거두기</button>`;
+    return html;
+  }
+
+  function render() { $('recBody').innerHTML = Recorder.hasConsent() ? mainView() : consentView(); }
+  Recorder.subscribe(() => { if (!sheet.hidden) render(); });
+
+  const open = () => { message = ''; sheet.hidden = false; render(); };
+  const close = () => { sheet.hidden = true; };
+  $('recBtn').hidden = false;
+  $('recBtn').addEventListener('click', open);
+  $('recClose').addEventListener('click', close);
+  sheet.addEventListener('click', (ev) => { if (ev.target === sheet) close(); });
+
+  function prepareOrExplain(points, src) {
+    pending = Recorder.prepare(points, src);
+    message = pending ? '' : '스키장 안에서 2분 넘게 이어진 기록이 없어서 보낼 내용이 없어요.';
+  }
+
+  sheet.addEventListener('click', async (ev) => {
+    const del = ev.target.closest('[data-del]');
+    if (del) {
+      try { await Recorder.remove(del.dataset.del); message = '지웠어요.'; } catch (e) { message = e.message; }
+      render(); return;
+    }
+    const act = ev.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'consent') { Recorder.giveConsent(); message = ''; render(); return; }
+    if (act === 'withdraw') { Recorder.withdrawConsent(); pending = null; message = ''; render(); return; }
+    if (act === 'start') { try { Recorder.start(); message = ''; } catch (e) { message = e.message; } render(); return; }
+    if (act === 'stop') { prepareOrExplain(Recorder.stop(), 'live'); render(); return; }
+    if (act === 'resume-draft') { Recorder.restoreDraft(); prepareOrExplain(Recorder.currentPoints(), 'live'); render(); return; }
+    if (act === 'discard-draft') { Recorder.discardDraft(); render(); return; }
+    if (act === 'discard') { pending = null; Recorder.discardDraft(); message = ''; render(); return; }
+    if (act === 'send' && pending && !busy) {
+      busy = true; render();
+      try { await Recorder.upload(pending); message = '보냈어요. 고맙습니다! 지우고 싶으면 아래 "내 기록"에서 삭제할 수 있어요.'; pending = null; }
+      catch (e) { message = e.message; }
+      busy = false; render();
+    }
+  });
+
+  sheet.addEventListener('change', async (ev) => {
+    if (ev.target.id !== 'recFile' || !ev.target.files[0]) return;
+    try { prepareOrExplain(Recorder.parseGpx(await ev.target.files[0].text()), 'gpx'); } catch (e) { pending = null; message = e.message; }
+    render();
+  });
 })();
 
 </script>
