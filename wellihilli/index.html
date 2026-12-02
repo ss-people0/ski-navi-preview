@@ -203,9 +203,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 /* 길찾기 창 접기: 지도를 크게 보려고 */
-.panel-handle { flex: none; display: grid; place-items: center; width: 100%; height: 26px; padding: 0; border: 0; background: transparent; }
-.panel-handle span { width: 40px; height: 5px; border-radius: 3px; background: #cfcbe6; }
-.panel.collapsed .panel-body { display: none; }
+.panel { --handle-height: 44px; min-height: calc(var(--handle-height) + 2px); }
+.panel.collapsed { height: calc(var(--handle-height) + 2px); }
+.panel-handle {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; height: var(--handle-height); padding: 0 12px; border: 0; background: transparent;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.panel-handle:active { cursor: grabbing; }
+.panel-handle:focus-visible { outline-offset: -4px; border-radius: 22px; }
+.panel-grip { width: 40px; height: 5px; border-radius: 3px; background: #cfcbe6; }
+.panel-summary { max-width: 100%; overflow: hidden; color: var(--text); font-size: 0.76rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 
 </style>
 </head>
@@ -257,7 +265,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   </main>
 
   <section class="panel" id="panel" aria-label="길찾기">
-    <button type="button" class="panel-handle" id="panelHandle" aria-expanded="true" aria-controls="panelBody" aria-label="길찾기 창 접기"><span></span></button>
+    <button type="button" class="panel-handle" id="panelHandle" aria-expanded="true" aria-controls="panelBody" aria-label="길찾기 창 접기">
+      <span class="panel-grip" aria-hidden="true"></span>
+      <span class="panel-summary" id="panelSummary" hidden></span>
+    </button>
     <div class="panel-body" id="panelBody">
       <div class="route-card">
         <div class="rail" aria-hidden="true"><span class="dot dot-from"></span><span class="rail-line"></span><span class="dot dot-to"></span></div>
@@ -1612,11 +1623,15 @@ const Recorder = (() => {
 
   function renderResult() {
     const el = $('result'), plan = state.plan;
+    panelSummary.textContent = plan && !plan.ok ? '길을 찾지 못했어요 · 자세히 보기' : '';
+    updatePanelSummary();
     if (!plan) { el.innerHTML = emptyHint(); return; }
     if (!plan.ok) { el.innerHTML = failHint(plan); return; }
     const s = plan.stats;
     const head = [s.lifts ? `리프트 ${s.lifts}회` : '', s.slopes ? `슬로프 ${s.slopes}개` : '', !s.lifts && !s.slopes ? '걸어서 이동' : ''].filter(Boolean).join(' · ');
     const sub = [`총 ${km(s.meters)}`, s.down ? `슬로프로 ${s.down}m 내려가요` : '', s.hardest ? `가장 어려운 구간 ${s.hardest}` : ''].filter(Boolean).join(' · ');
+    panelSummary.textContent = `${head} · 총 ${km(s.meters)}`;
+    updatePanelSummary();
     el.innerHTML = `
       <div class="summary"><div class="sum-main">${esc(head)}</div><div class="sum-sub">${esc(sub)}</div></div>
       ${s.closedNames.length ? `<div class="notice closed"><b>아직 열지 않은 곳이 있어요</b> (${esc(s.closedNames.join(' · '))})<br><button type="button" data-open-only="1">열린 길만 다시 찾기</button></div>` : ''}
@@ -1696,10 +1711,89 @@ const Recorder = (() => {
   $('pickerClose').addEventListener('click', closePicker);
   $('picker').addEventListener('click', (ev) => { if (ev.target === $('picker')) closePicker(); });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('picker').hidden) closePicker(); });
-  $('panelHandle').addEventListener('click', () => {
-    const folded = $('panel').classList.toggle('collapsed');
-    $('panelHandle').setAttribute('aria-expanded', String(!folded));
-    $('panelHandle').setAttribute('aria-label', folded ? '길찾기 창 펼치기' : '길찾기 창 접기');
+  // 패널 높이만 조절하면 지도는 기존 ResizeObserver로 크기를 따라간다.
+  const panel = $('panel'), handle = $('panelHandle'), panelBody = $('panelBody'), panelSummary = $('panelSummary');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let folded = store.get("wellihilli.navi.panelCollapsed", '0') === '1';
+  let drag = null, snap = null, suppressClick = false;
+
+  function updatePanelSummary() {
+    panelSummary.hidden = !folded || !panelSummary.textContent;
+    if (panelSummary.hidden) handle.removeAttribute('aria-describedby');
+    else handle.setAttribute('aria-describedby', 'panelSummary');
+  }
+  function applyPanelState() {
+    if (folded && panelBody.contains(document.activeElement)) handle.focus({ preventScroll: true });
+    panel.classList.toggle('collapsed', folded);
+    panelBody.inert = folded;
+    handle.setAttribute('aria-expanded', String(!folded));
+    handle.setAttribute('aria-label', folded ? '길찾기 창 펼치기' : '길찾기 창 접기');
+    updatePanelSummary();
+  }
+  function settlePanel(nextFolded) {
+    const start = panel.getBoundingClientRect().height;
+    snap?.cancel();
+    if (folded !== nextFolded) store.set("wellihilli.navi.panelCollapsed", nextFolded ? '1' : '0');
+    folded = nextFolded;
+    panel.style.height = '';
+    applyPanelState();
+    const end = panel.getBoundingClientRect().height;
+    if (!reducedMotion.matches && Math.abs(start - end) > 1) {
+      snap = panel.animate([{ height: `${start}px` }, { height: `${end}px` }],
+        { duration: 180, easing: 'ease-out' });
+    }
+  }
+  reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) snap?.cancel(); });
+  applyPanelState();
+
+  handle.addEventListener('pointerdown', (ev) => {
+    if (drag || ev.button !== 0 || !ev.isPrimary) return;
+    suppressClick = false;
+    drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, lastY: ev.clientY, lastTime: ev.timeStamp, speed: 0 };
+    handle.setPointerCapture(ev.pointerId);
+  });
+  function movePanel(ev) {
+    if (ev.pointerId !== drag?.id) return;
+    const dy = ev.clientY - drag.y;
+    if (!drag.moving) {
+      if (Math.hypot(ev.clientX - drag.x, dy) < 6) return;
+      suppressClick = true;
+      if (Math.abs(dy) < Math.abs(ev.clientX - drag.x)) return;
+      drag.moving = true;
+      drag.start = panel.getBoundingClientRect().height;
+      snap?.cancel();
+      const css = getComputedStyle(panel);
+      drag.min = handle.offsetHeight + parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth);
+      drag.max = Math.max(drag.min, Math.min(parseFloat(css.maxHeight), drag.min + panelBody.scrollHeight));
+    }
+    if (ev.clientY !== drag.lastY) {
+      drag.speed = (ev.clientY - drag.lastY) / Math.max(1, ev.timeStamp - drag.lastTime);
+      drag.lastY = ev.clientY;
+      drag.lastTime = ev.timeStamp;
+    }
+    drag.height = Math.max(drag.min, Math.min(drag.max, drag.start - dy));
+    panel.style.height = `${drag.height}px`;
+  }
+  handle.addEventListener('pointermove', movePanel);
+  handle.addEventListener('pointerup', (ev) => {
+    if (ev.pointerId !== drag?.id) return;
+    movePanel(ev);
+    if (drag.moving) {
+      const flick = ev.timeStamp - drag.lastTime < 80 && Math.abs(drag.speed) >= 0.45;
+      settlePanel(flick ? drag.speed > 0 : drag.height <= (drag.min + drag.max) / 2);
+    }
+    drag = null;
+  });
+  function cancelPanelDrag(ev) {
+    if (ev.pointerId !== drag?.id) return;
+    if (drag.moving) settlePanel(folded);
+    drag = null;
+  }
+  handle.addEventListener('pointercancel', cancelPanelDrag);
+  handle.addEventListener('lostpointercapture', cancelPanelDrag);
+  handle.addEventListener('click', (ev) => {
+    if (ev.detail && suppressClick) return;
+    settlePanel(!folded);
   });
   $('fromBtn').addEventListener('click', () => openPicker('from'));
   $('toBtn').addEventListener('click', () => openPicker('to'));
