@@ -248,6 +248,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
     <div class="zoom">
       <button class="icon-btn" id="zoomIn" type="button" aria-label="확대">+</button>
       <button class="icon-btn" id="zoomOut" type="button" aria-label="축소">−</button>
+      <button class="icon-btn" id="compassBtn" type="button" aria-label="지도 방향 되돌리기" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4.5 9h-9z" fill="#d94a4f" stroke="none"/><path d="M12 21l-4.5-9h9z" fill="#b6b2cf" stroke="none"/></svg>
+      </button>
       <button class="icon-btn" id="fitBtn" type="button" aria-label="전체 보기">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none"/></svg>
       </button>
@@ -478,7 +481,11 @@ const G=[
 ].map(([id,kind,name,level,osm,coords])=>({id,kind,name,level,osm,coords}));
 const GM=Object.fromEntries(G.map(g=>[g.id,g]));
 const statusFor={fant1:'goldfantastic',fant2:'goldfantastic',val1:'goldvalley',val2:'goldvalley',goldpara:'goldpara',redgold:'redgold',newgold:'newgold',redrun:'red',bluerun:'blue',newredrun:'newred',pinkrun:'pink',rainpara:'rainpara',silverrun:'silver',silverpara:'silverpara',rain1:'rain1',rain2:'rain2',rain3:'rain3',rain4:'rain4',greenrun:'mega',megarun:'mega',yellowrun:'yellow',newyellowrun:'newyellow',redpara:'redpara',newgoldlift:'newgold'};
-function gStatus(g){return g.kind==='ski'?'S:'+statusFor[g.id]:g.kind==='lift'?'L:'+(statusFor[g.id]||g.id):null;}
+const rainCommonStatus = ['S:rain1', 'S:rain2', 'S:rain3', 'S:rain4'];
+function gStatus(g){
+  if (g.id === 'raincommon') return rainCommonStatus;
+  return g.kind==='ski'?'S:'+statusFor[g.id]:g.kind==='lift'?'L:'+(statusFor[g.id]||g.id):null;
+}
 // Unverified approach along the user-drawn snow.
 const RED_GOLD_CONNECTOR=[[128.684122412,37.637268784],[128.684266,37.637637]];
 const coord=id=>[N[id].lon,N[id].lat];
@@ -806,16 +813,33 @@ const NaviMap = (() => {
 
   const cv = document.getElementById('map');
   const ctx = cv.getContext('2d');
-  const view = { s: 0.15, tx: 0, ty: 0, rot: true };
+  // a: 지도 회전 각도(라디안). 0 = 북쪽이 위, π = 남쪽이 위(정상 쪽이 남쪽인 스키장의 기본값).
+  const view = { s: 0.15, tx: 0, ty: 0, a: Math.PI };
   let W = 0, H = 0, dpr = 1, fitMode = 'all', rafId = 0;
   let snowPath, skiPaths, linkPath, liftPath, labels = [], stations = [];
   let closedPaths = { ski: null, lift: null };
   let route = null, activeStep = -1, endpoints = { from: null, to: null }, gps = null, selected = null, onTap = () => {};
   let bounds = null, baseView = null;
 
-  const sign = () => (view.rot ? -1 : 1);
-  const toScreen = (wx, wy) => [sign() * wx * view.s + view.tx, sign() * wy * view.s + view.ty];
-  const toWorld = (x, y) => [(x - view.tx) / (sign() * view.s), (y - view.ty) / (sign() * view.s)];
+  const TAU = Math.PI * 2;
+  const ROT_DEADZONE = 0.105;   // 손가락 두 개로 확대할 때 실수로 돌아가지 않게 약 6° 까지는 회전을 무시한다
+  const SNAP_RAD = 0.0873;      // 놓았을 때 정북·정남에서 5° 안이면 딱 맞춘다
+  const compass = document.getElementById('compassBtn');
+  const toScreen = (wx, wy) => {
+    const c = Math.cos(view.a), n = Math.sin(view.a);
+    return [view.s * (c * wx - n * wy) + view.tx, view.s * (n * wx + c * wy) + view.ty];
+  };
+  const toWorld = (x, y) => {
+    const c = Math.cos(view.a), n = Math.sin(view.a), dx = (x - view.tx) / view.s, dy = (y - view.ty) / view.s;
+    return [c * dx + n * dy, -n * dx + c * dy];
+  };
+  // 월드 점 (wx,wy)가 화면 (sx,sy)에 오도록 이동량을 맞춘다
+  function placeAt(wx, wy, sx, sy) {
+    const c = Math.cos(view.a), n = Math.sin(view.a);
+    view.tx = sx - view.s * (c * wx - n * wy); view.ty = sy - view.s * (n * wx + c * wy);
+  }
+  const southUp = () => Math.cos(view.a) < 0;   // 남쪽이 위쪽에 가까운가(지형 음영 그림을 고를 때 쓴다)
+  const wrapPi = (x) => { const r = ((x + Math.PI) % TAU + TAU) % TAU - Math.PI; return r; };
 
   function pathOf(lines) {
     const p = new Path2D();
@@ -873,9 +897,10 @@ const NaviMap = (() => {
   // 화면 가운데를 기준으로 영역 전체가 들어오게 맞춘다
   function fitBounds(b, pad) {
     const w = Math.max(1, b.maxX - b.minX), h = Math.max(1, b.maxY - b.minY);
-    view.s = Math.max(MIN_S, Math.min(MAX_S, Math.min((W - pad * 2) / w, (H - pad * 2) / h)));
-    const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
-    view.tx = W / 2 - sign() * cx * view.s; view.ty = H / 2 - sign() * cy * view.s;
+    const ac = Math.abs(Math.cos(view.a)), as = Math.abs(Math.sin(view.a));   // 돌아간 사각형이 차지하는 가로·세로
+    const rw = ac * w + as * h, rh = as * w + ac * h;
+    view.s = Math.max(MIN_S, Math.min(MAX_S, Math.min((W - pad * 2) / rw, (H - pad * 2) / rh)));
+    placeAt((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, W / 2, H / 2);
     redraw();
   }
   function fit() { fitMode = 'all'; fitBounds(bounds, 36); }
@@ -885,7 +910,7 @@ const NaviMap = (() => {
     if (!st) return fit();
     fitMode = 'base';
     view.s = Math.max(MIN_S, Math.min(MAX_S, Math.min(W / baseView.widthM, H / (baseView.widthM * 1.25))));
-    view.tx = W / 2 - sign() * st.w[0] * view.s; view.ty = H * 0.72 - sign() * st.w[1] * view.s;
+    placeAt(st.w[0], st.w[1], W / 2, H * 0.72);
     redraw();
   }
   function fitRoute() {
@@ -897,13 +922,21 @@ const NaviMap = (() => {
   function zoomAt(factor, x, y) {
     const [wx, wy] = toWorld(x, y);
     view.s = Math.max(MIN_S, Math.min(MAX_S, view.s * factor));
-    view.tx = x - sign() * wx * view.s; view.ty = y - sign() * wy * view.s;
+    placeAt(wx, wy, x, y);
     fitMode = null; redraw();
   }
+  // 화면 가운데를 축으로 지도를 정해진 방향(true = 남쪽이 위, false = 북쪽이 위)으로 돌린다
   function setRot(rot) {
     const [cx, cy] = toWorld(W / 2, H / 2);
-    view.rot = rot;
-    view.tx = W / 2 - sign() * cx * view.s; view.ty = H / 2 - sign() * cy * view.s;
+    view.a = rot ? Math.PI : 0;
+    placeAt(cx, cy, W / 2, H / 2);
+    redraw();
+  }
+  // 가장 가까운 정북·정남으로 맞춘다(나침반 버튼, 두 손가락을 놓을 때)
+  function snapRot() {
+    const [cx, cy] = toWorld(W / 2, H / 2);
+    view.a = Math.cos(view.a) < 0 ? Math.PI : 0;
+    placeAt(cx, cy, W / 2, H / 2);
     redraw();
   }
 
@@ -929,8 +962,12 @@ const NaviMap = (() => {
     const ski = [], lift = [];
     if (keys && keys.size) {
       for (const g of Object.values(GM)) {
-        const key = gStatus(g);
-        if (!key || !keys.has(key)) continue;
+        const status = gStatus(g);
+        // 여러 슬로프가 공유하는 선은 연결된 상태 키가 모두 닫혔을 때 회색으로 그린다.
+        const closed = Array.isArray(status)
+          ? status.length > 0 && status.every(key => keys.has(key))
+          : status && keys.has(status);
+        if (!closed) continue;
         (g.kind === 'lift' ? lift : ski).push(g.coords);
       }
     }
@@ -953,17 +990,17 @@ const NaviMap = (() => {
 
   function draw() {
     if (!W) return;
-    const s = view.s, r = sign();
+    const s = view.s, c = Math.cos(view.a), n = Math.sin(view.a);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.setTransform(dpr * s * r, 0, 0, dpr * s * r, dpr * view.tx, dpr * view.ty);
+    ctx.setTransform(dpr * s * c, dpr * s * n, -dpr * s * n, dpr * s * c, dpr * view.tx, dpr * view.ty);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
     Scenery.drawBase(ctx, s);
     ctx.fillStyle = '#ffffff'; ctx.fill(snowPath, 'evenodd');
     ctx.lineWidth = 1.6 / s; ctx.strokeStyle = '#cdc7ee'; ctx.stroke(snowPath);
-    Scenery.drawRelief(ctx, view.rot);   // 설면 위에도 지형의 굴곡이 보이도록 설면을 칠한 뒤에 곱한다
-    Scenery.drawDetail(ctx, s, view.rot);
+    Scenery.drawRelief(ctx, southUp());   // 설면 위에도 지형의 굴곡이 보이도록 설면을 칠한 뒤에 곱한다
+    Scenery.drawDetail(ctx, s, southUp());
 
     ctx.setLineDash([2 / s, 4 / s]); ctx.lineWidth = 1.2 / s; ctx.strokeStyle = '#c3bfdc'; ctx.stroke(linkPath);
     ctx.setLineDash([]);
@@ -985,9 +1022,18 @@ const NaviMap = (() => {
       }
     }
 
-    // 여기부터는 글자·점이라 화면 좌표로 그린다(뒤집어도 글자가 바로 보인다)
+    // 여기부터는 글자·점이라 화면 좌표로 그린다(돌려도 글자가 바로 보인다)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawLabelsAndMarkers();
+    updateCompass();
+  }
+
+  // 정북·정남에서 벗어났을 때만 나침반 버튼을 보이고, 바늘이 북쪽을 가리키게 돌린다
+  function updateCompass() {
+    if (!compass) return;
+    const off = Math.abs(wrapPi(view.a)) > SNAP_RAD && Math.abs(wrapPi(view.a - Math.PI)) > SNAP_RAD;
+    compass.hidden = !off;
+    if (off) compass.firstElementChild.style.transform = `rotate(${view.a}rad)`;
   }
 
   function drawLabelsAndMarkers() {
@@ -1100,8 +1146,10 @@ const NaviMap = (() => {
   });
   const end = (ev) => {
     const hadOne = pointers.size === 1;
+    const hadPinch = !!pinch;
     pointers.delete(ev.pointerId);
     if (pointers.size < 2) pinch = null;
+    if (hadPinch && !pinch) snapIfClose();
     if (hadOne && down && !down.moved && performance.now() - down.t < 600) tap(down.x, down.y);
     if (!pointers.size) down = null;
   };
@@ -1109,16 +1157,35 @@ const NaviMap = (() => {
   cv.addEventListener('pointercancel', end);
   cv.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomAt(Math.exp(-ev.deltaY * 0.0015), ev.offsetX, ev.offsetY); }, { passive: false });
 
+  // 손가락 두 개: 이동·확대·회전을 한 번에 처리한다. 지도 위의 같은 점이 계속 두 손가락 가운데에 머문다.
   function startPinch() {
     const [a, b] = [...pointers.values()];
-    pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+    pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, ang: Math.atan2(b.y - a.y, b.x - a.x), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, turned: 0, rotating: false };
   }
   function updatePinch() {
     const [a, b] = [...pointers.values()];
-    const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-    view.tx += cx - pinch.cx; view.ty += cy - pinch.cy;
-    zoomAt(dist / pinch.dist, cx, cy);
-    pinch.dist = dist; pinch.cx = cx; pinch.cy = cy;
+    const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1, ang = Math.atan2(b.y - a.y, b.x - a.x);
+    const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+    let d = wrapPi(ang - pinch.ang);
+    if (!pinch.rotating) { // 확대·축소만 하려는 손동작이 살짝 돌아가는 것은 무시한다
+      pinch.turned += d; d = 0;
+      if (Math.abs(pinch.turned) > ROT_DEADZONE) { pinch.rotating = true; d = pinch.turned; }
+    }
+    const [wx, wy] = toWorld(pinch.cx, pinch.cy);   // 방금까지 두 손가락 가운데에 있던 지도 위의 점
+    view.s = Math.max(MIN_S, Math.min(MAX_S, view.s * (dist / pinch.dist)));
+    view.a = wrapPi(view.a + d);
+    placeAt(wx, wy, cx, cy);
+    fitMode = null; redraw();
+    pinch.dist = dist; pinch.ang = ang; pinch.cx = cx; pinch.cy = cy;
+  }
+  // 손가락을 뗐을 때 정북·정남에서 5° 안이면 딱 맞춘다(약간 비뚤어진 채로 남지 않게)
+  function snapIfClose() {
+    const t = Math.round(view.a / Math.PI) * Math.PI;
+    if (Math.abs(view.a - t) >= SNAP_RAD || view.a === t) return;
+    const [cx, cy] = toWorld(W / 2, H / 2);
+    view.a = wrapPi(t);
+    placeAt(cx, cy, W / 2, H / 2);
+    redraw();
   }
   function tap(x, y) {
     let best = null, bd = HIT_PX;
@@ -1131,7 +1198,7 @@ const NaviMap = (() => {
   }
 
   function init({ tap: tapCb, rot, base }) {
-    onTap = tapCb; view.rot = rot; baseView = base || null;
+    onTap = tapCb; view.a = rot ? Math.PI : 0; baseView = base || null;
     Scenery.onReady(redraw);
     build();
     if (baseView) fitMode = 'base';
@@ -1139,8 +1206,8 @@ const NaviMap = (() => {
     resize();
   }
   return {
-    init, resize, fit, fitRoute, setRoute, setClosed, setActiveStep, setEndpoints, setGps, setSelected, setRot,
-    getRot: () => view.rot, zoomBy: (f) => zoomAt(f, W / 2, H / 2),
+    init, resize, fit, fitRoute, setRoute, setClosed, setActiveStep, setEndpoints, setGps, setSelected, setRot, snapRot,
+    getRot: southUp, zoomBy: (f) => zoomAt(f, W / 2, H / 2),
     // 내 위치에서 가장 가까운 지점 찾기: 경도·위도 -> {id, meters}
     nearestStation(lon, lat) {
       const [wx, wy] = toW(lon, lat); let best = null, bd = Infinity;
@@ -1787,6 +1854,8 @@ const Recorder = (() => {
   $('zoomIn').addEventListener('click', () => NaviMap.zoomBy(1.5));
   $('zoomOut').addEventListener('click', () => NaviMap.zoomBy(1 / 1.5));
   $('fitBtn').addEventListener('click', () => { if (state.plan && state.plan.ok) NaviMap.fitRoute(); else NaviMap.fit(); });
+  // 손가락 두 개로 돌린 지도를 가장 가까운 정북·정남으로 되돌린다(돌아가 있을 때만 버튼이 보인다)
+  $('compassBtn').addEventListener('click', () => NaviMap.snapRot());
   $('rotBtn').addEventListener('click', () => {
     const rot = !NaviMap.getRot(); NaviMap.setRot(rot); store.set('ypnavi.rot', rot ? '1' : '0');
     toast(rot ? '지도 위가 남쪽(발왕산 정상 쪽)이에요' : '지도 위가 북쪽이에요');
