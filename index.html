@@ -321,24 +321,35 @@ n('dp','드래곤프라자',37.64398,128.67877,['곤돌라 승차장','스키하
 n('pinkJoin','뉴레드·핑크 합류점',37.638766,128.6808493,[],'레드'); n('pinkMid','핑크 중단 갈림길',37.6411043,128.6812271,[],'레드');
 const E=[]; function e(from,to,name,kind,level,requires,source,confidence='A',detail='',cost=1){E.push({id:'e'+E.length,from,to,name,kind,level,requires,source,confidence,detail,cost});}
 const lift=(a,b,id,name,cost=1)=>e(a,b,name+' 리프트','lift',null,['L:'+id],'gps','A','승차 후 하차장으로 이동',cost);
-[['redB','redT','red','레드'],['blueB','blueT','blue','블루'],['goldB','goldT','gold','골드',5],['bridgeB','bridgeT','bridge','브릿지'],['yellowB','yellowT','yellow','옐로우'],['newyellowB','newyellowT','newyellow','뉴옐로우'],['pinkB','pinkT','pink','핑크'],['newredB','newredT','newred','뉴레드'],['megaB','megaT','mega','뉴그린'],['greenB','greenT','green','그린'],['silverB','silverT','silver','실버'],['newgoldB','newgoldT','newgold','뉴골드'],['rainB','rainT','rain','레인보우']].forEach(x=>lift(...x)); e('dp','gondT','발왕산 관광케이블카','lift',null,['L:gondola'],'official','A','상행 탑승',1);
+// 블루 리프트는 대기 시간이 있고 탑승이 길어 사잇길로 내려가는 쪽이 빠름(사용자 확인, 2026-12-04).
+[['redB','redT','red','레드'],['blueB','blueT','blue','블루',9],['goldB','goldT','gold','골드',5],['bridgeB','bridgeT','bridge','브릿지'],['yellowB','yellowT','yellow','옐로우'],['newyellowB','newyellowT','newyellow','뉴옐로우'],['pinkB','pinkT','pink','핑크'],['newredB','newredT','newred','뉴레드'],['megaB','megaT','mega','뉴그린'],['greenB','greenT','green','그린'],['silverB','silverT','silver','실버'],['newgoldB','newgoldT','newgold','뉴골드'],['rainB','rainT','rain','레인보우']].forEach(x=>lift(...x));
+// 3.6km를 운행하는 발왕산 관광케이블카의 상·하행 비용은 골드 리프트와 같은 5로 설정.
+e('dp','gondT','발왕산 관광케이블카','lift',null,['L:gondola'],'official','A','상행 탑승',5);
+e('gondT','dp','발왕산 관광케이블카 (하행)','lift',null,['L:gondola'],'field','B','사용자 확인(2026-12-04): 곤돌라를 타고 내려올 수 있다',5);
 const ski=(a,b,name,lv,ids,src='slopes',conf='A',detail='')=>e(a,b,name,'ski',lv,ids.map(x=>'S:'+x),src,conf,detail,2);
-ski('yellowT','yellowB','옐로우',0,['yellow']); ski('newyellowT','newyellowB','뉴옐로우',0,['newyellow'],'map','B'); ski('pinkT','pinkJoin','핑크 진입 연결',1,['pink'],'graph','B','공개 그래프의 핑크 하차장→합류점; 진입로 난이도 별도 미확인'); ski('newredT','pinkJoin','뉴레드 → 핑크 합류점',4,['newred'],'slopes','B','공식 설명 및 좌표 일치. 합류 이후에는 핑크 개방 필요'); ski('redT','redB','레드',5,['red']); ski('redT','redB','레드파라다이스',2,['redpara']); ski('redT','goldB','레드파라다이스 → 레드골드브릿지',2,['redpara','redgold'],'official','A','골드 방향 사잇길로 진입'); ski('blueT','goldB','레드파라다이스 → 레드골드브릿지',2,['redpara','redgold'],'official','A','공식 메가그린→골드 코스; 상단 연결 세부 좌표 미확보'); ski('blueT','redB','레드파라다이스',2,['redpara'],'bridge','B'); ski('redT','blueB','블루 슬로프',4,['blue'],'slopes','B','블루 상단 진입 연결 세부 좌표 미확보'); ski('blueT','blueB','블루',4,['blue']); ski('yellowT','blueB','메가그린 사잇길',null,['yellow','mega'],'official','A','사잇길 난이도 미확인'); ski('newyellowT','blueB','메가그린 사잇길',null,['newyellow','mega'],'official','A','사잇길 난이도 미확인'); ski('megaT','megaB','메가그린',1,['mega']); ski('greenT','greenB','메가그린',1,['mega'],'map','B'); ski('goldT','goldB','골드밸리',4,['goldvalley']); ski('goldT','goldB','골드환타스틱',3,['goldfantastic']); ski('goldT','redB','골드파라다이스 → 레드파라다이스',2,['goldpara','redpara'],'bridge','B'); ski('newgoldT','newgoldB','뉴골드',5,['newgold'],'map','B'); ski('silverT','silverB','실버',5,['silver']); ski('silverT','blueB','실버파라다이스 → 레인보우파라다이스',2,['silverpara','rainpara'],'slopes','B'); ski('gondT','blueB','레인보우파라다이스',2,['rainpara'],'official','A','공식 메가그린 도착 코스'); ski('gondT','rainB','레인보우1',5,['rain1'],'map','B'); ski('gondT','rainB','레인보우3',5,['rain3'],'map','B'); ski('gondT','rainB','레인보우3 상단 → 레인보우4',5,['rain3','rain4'],'map','C','공통 진입 구간의 독립 개방 정보 미확인. 보수적으로 두 슬로프 개방 필요'); ski('rainT','rainB','레인보우1',5,['rain1'],'map','B'); ski('rainT','rainB','레인보우3',5,['rain3'],'map','B'); ski('rainT','rainB','레인보우3 상단 → 레인보우4',5,['rain3','rain4'],'map','C','공통 진입 구간의 독립 개방 정보 미확인. 보수적으로 두 슬로프 개방 필요'); ski('rainT','blueB','레인보우파라다이스',2,['rainpara'],'graph','C','하차장→렌파 진입 연결 미검증'); ski('bridgeT','redB','레드파라다이스 하단 연결',2,['redpara'],'bridge','B','하차 후 레드 하단으로 복귀');
-function walk(a,b,name,src='map',conf='C',both=true){e(a,b,name,'walk',null,[],src,conf,'보행 세부 동선·겨울 통행 가능 여부 미검증',3);if(both)e(b,a,name,'walk',null,[],src,conf,'보행 세부 동선·겨울 통행 가능 여부 미검증',3);}
-walk('dp','blueB','메인 베이스 ↔ 메가그린 도보','official','B'); walk('dp','yellowB','메인 베이스 광장','map','B'); walk('yellowB','pinkB','옐로우·핑크 하단','map','B'); walk('pinkB','redB','핑크·레드 하단','map','B'); walk('dp','newyellowB','곤돌라·뉴옐로우 하단','map','B'); walk('blueB','megaB','그린존 하단','map','B'); walk('megaB','greenB','그린존 하단','map','B'); walk('blueB','silverB','그린존 하단','map','B'); walk('goldB','bridgeB','골드존 하단','map','B'); walk('goldB','newgoldB','골드존 하단');
+ski('yellowT','yellowB','옐로우',0,['yellow']); ski('newyellowT','newyellowB','뉴옐로우',0,['newyellow'],'map','B'); ski('pinkT','pinkJoin','핑크 진입 연결',1,['pink'],'graph','B','공개 그래프의 핑크 하차장→합류점; 진입로 난이도 별도 미확인'); ski('newredT','pinkJoin','뉴레드 → 핑크 합류점',4,['newred'],'slopes','B','공식 설명 및 좌표 일치. 합류 이후에는 핑크 개방 필요'); ski('redT','redB','레드',5,['red']); ski('redT','redB','레드파라다이스',2,['redpara']); ski('redT','goldB','레드파라다이스 → 레드골드브릿지',2,['redpara','redgold'],'official','A','골드 방향 사잇길로 진입'); ski('blueT','goldB','레드파라다이스 → 레드골드브릿지',2,['redpara','redgold'],'official','A','공식 메가그린→골드 코스; 상단 연결 세부 좌표 미확보'); ski('blueT','redB','레드파라다이스',2,['redpara'],'bridge','B'); ski('redT','blueB','블루 슬로프',4,['blue'],'slopes','B','블루 상단 진입 연결 세부 좌표 미확보'); ski('blueT','blueB','블루',4,['blue']); ski('yellowT','blueB','옐로우 사잇길',0,['yellow','mega'],'official','A','사용자 확인(2026-12-04): 초급'); ski('newyellowT','blueB','옐로우 사잇길',0,['newyellow','mega'],'official','A','사용자 확인(2026-12-04): 초급'); ski('megaT','megaB','메가그린',1,['mega']); ski('greenT','greenB','메가그린',1,['mega'],'map','B'); ski('goldT','goldB','골드밸리',4,['goldvalley']); ski('goldT','goldB','골드환타스틱',3,['goldfantastic']); ski('goldT','redB','골드파라다이스 → 레드파라다이스',2,['goldpara','redpara'],'bridge','B'); ski('newgoldT','newgoldB','뉴골드',5,['newgold'],'map','B');
+// 실버 슬로프는 유료 대여라 사용자 지시로 경로에서 제외(2026-12-04), 실버 리프트·실버 파라다이스는 유지.
+ski('silverT','blueB','실버파라다이스 → 레인보우파라다이스',2,['silverpara','rainpara'],'slopes','B'); ski('gondT','blueB','레인보우파라다이스',2,['rainpara'],'official','A','공식 메가그린 도착 코스'); ski('gondT','rainB','레인보우1',5,['rain1'],'map','B'); ski('gondT','rainB','레인보우3',5,['rain3'],'map','B'); ski('gondT','rainB','레인보우3 상단 → 레인보우4',5,['rain3','rain4'],'map','C','공통 진입 구간의 독립 개방 정보 미확인. 보수적으로 두 슬로프 개방 필요'); ski('rainT','rainB','레인보우1',5,['rain1'],'map','B'); ski('rainT','rainB','레인보우3',5,['rain3'],'map','B'); ski('rainT','rainB','레인보우3 상단 → 레인보우4',5,['rain3','rain4'],'map','C','공통 진입 구간의 독립 개방 정보 미확인. 보수적으로 두 슬로프 개방 필요'); ski('rainT','blueB','레인보우파라다이스',2,['rainpara'],'graph','B','사용자 확인(2026-12-04): 레인보우 하차장에서 이용 가능'); ski('bridgeT','redB','레드파라다이스 하단 연결',2,['redpara'],'bridge','B','하차 후 레드 하단으로 복귀');
+function walk(a,b,name,src='map',conf='C',both=true,cost=3,back=cost){e(a,b,name,'walk',null,[],src,conf,'보행 세부 동선·겨울 통행 가능 여부 미검증',cost);if(both)e(b,a,name,'walk',null,[],src,conf,'보행 세부 동선·겨울 통행 가능 여부 미검증',back);}
+// 430m 오르막 도보보다 옐로우 리프트 + 옐로우 사잇길(비용 6)이 더 빠름(사용자 확인, 2026-12-04).
+walk('dp','blueB','메인 베이스 ↔ 메가그린 도보','official','B',true,8,3); walk('dp','yellowB','메인 베이스 광장','map','B'); walk('yellowB','pinkB','옐로우·핑크 하단','map','B'); walk('pinkB','redB','핑크·레드 하단','map','B'); walk('dp','newyellowB','곤돌라·뉴옐로우 하단','map','B'); walk('blueB','megaB','그린존 하단','map','B'); walk('megaB','greenB','그린존 하단','map','B'); walk('blueB','silverB','그린존 하단','map','B'); walk('goldB','bridgeB','골드존 하단','map','B'); walk('goldB','newgoldB','골드존 하단');
+walk('redT','newredT','레드 정상 ↔ 뉴레드 정상 도보','field','B');
+walk('blueT','redT','블루 하차장 ↔ 레드 정상 도보','field','B');
+walk('blueT','newredT','블루 하차장 ↔ 뉴레드 정상 도보','field','B');
+for (const edge of E.slice(-6)) edge.detail = '사용자 확인(2026-12-04): 도보 이용 가능';
 // v0.9.3.1: direction-specific Pink/New Red connections. Source graph ids in README.
 ski('pinkJoin','pinkMid','핑크 상단 → 중단',1,['pink'],'graph','B','뉴레드 승차장 방향 분기 전까지');
 ski('pinkMid','pinkB','핑크 하단',1,['pink'],'graph','B','핑크 리프트 하단 방향');
-ski('pinkMid','newredB','핑크 중단 → 레드 측 연결 → 뉴레드 승차장',null,['pink','red'],'graph','C','공개 그래프 관측 연결. 레드 측 횡단 난이도·개방 미확인: 시뮬레이션에서만 난이도 미확인 허용');
-ski('newredB','pinkB','뉴레드 승차장 → 핑크 하단 후보',null,['pink'],'map','C','공개 좌표에서 하단 방향으로 도출한 후보. 승차장 출구·연결 선형 미검증');
-ski('redT','newredT','레드 상단 → 뉴레드 정상 연결 후보',4,['red','newred','blue'],'map','C','공식 뉴레드 이용 리프트에 레드 포함; 세부 연결로는 후보');
+ski('pinkMid','newredB','핑크 중단 → 뉴레드 승차장',1,['pink'],'graph','B','사용자 확인(2026-12-04): 핑크와 동일(핑크 슬로프)');
+ski('newredB','pinkB','뉴레드 승차장 → 핑크 하단',1,['pink'],'map','B','사용자 확인(2026-12-04): 핑크');
 ski('newredT','blueB','뉴레드 상단 → 블루',4,['blue'],'graph','B','공개 그래프에서 블루·뉴레드 공통 진입점 확인');
 ski('redT','newredB','레드 중단 → 뉴레드 승차장',5,['red'],'graph','B','레드 중단에서 승차장으로 이동한 관측 연결; 최상급 레드 이용');
-ski('redT','newredB','레드파라다이스 중단 → 뉴레드 승차장 연결 후보',null,['redpara'],'graph','C','공개 그래프 연결 확인, 마지막 연결로 난이도 미확인');
+ski('redT','newredB','레드파라다이스 중단 → 뉴레드 승차장',2,['redpara'],'graph','B','사용자 확인(2026-12-04): 레드파라다이스로도 갈 수 있음');
+ski('blueT','newredB','레드파라다이스 중단 → 뉴레드 승차장',2,['redpara'],'graph','B','사용자 확인(2026-12-04): 레드파라다이스로 갈 수 있음(블루 하차장에서)');
 // User-confirmed walk. The saved OSM extract has no matching way.
 const greenDragonPins = [[128.677542,37.640943],[128.679139,37.643783]];
-const greenDragonName = '그린-드래곤플라자 샛길';
-walk('greenB','newyellowB',greenDragonName,'field','B');
+const greenDragonName = '그린 사잇길';
+walk('greenB','newyellowB',greenDragonName,'field','B',true,3,8);
 for (const edge of E.slice(-2)) {
   edge.detail = greenDragonName;
   edge.walkPoints = edge.from === 'greenB' ? greenDragonPins : [...greenDragonPins].reverse();
@@ -349,6 +360,10 @@ walk('yellowB','newyellowB','옐로우·뉴옐로우 하단','map','B');
 walk('silverB','megaB','그린존 하단','field','B');
 walk('blueB','greenB','그린존 하단','field','B');
 walk('silverB','greenB','그린존 하단','field','B');
+
+walk('gondT','rainT','레인보우 정상 ↔ 레인보우 하차장 도보','map','B');
+for(const edge of E.slice(-2)) edge.detail='사용자 확인(2026-12-04): 곤돌라 하차장은 건물 내부, 레인보우 하차장은 외부, 둘 다 평지';
+ski('pinkT','yellowT','핑크 정상 → 옐로우 → 사잇길 입구',0,['pink','yellow'],'field','B','사용자 확인(2026-12-04): 핑크 정상에서 옐로우로 빠져 위쪽 작은 길로 그린에 간다. 선 모양: 사용자가 지도에 그린 선(2026-12-04)');
 
 // POIs use a zone anchor, not their own GPS pin. null means location unverified.
 const P=[];function p(id,name,cat,anchor,location,aliases,source,confidence='B',tel=''){P.push({id,name,cat,anchor,location,aliases,source,confidence,tel});}
@@ -507,6 +522,8 @@ function gStatus(g){
 }
 // Unverified approach along the user-drawn snow.
 const RED_GOLD_CONNECTOR=[[128.684122412,37.637268784],[128.684266,37.637637]];
+// 사용자가 2026-12-04 지도에 그린 선
+const PINK_YELLOW_PINS=[[128.68051,37.638604],[128.680827,37.638666],[128.680964,37.63885],[128.681028,37.639236],[128.680993,37.639533],[128.680931,37.639904],[128.680703,37.640046]];
 const coord=id=>[N[id].lon,N[id].lat];
 const coords=id=>displayAdjustedRouteCoords[id] ?? GM[id].coords;
 const delta=(a,b)=>Math.hypot((a[0]-b[0])*88000,(a[1]-b[1])*111200);
@@ -523,6 +540,7 @@ let t=projectOn(last.points,b);if(delta(b,last.points.at(-1))-t.d>SNAP_GAIN_M&&t
 function edgeGeometry(e){if(e.gpsParts)return e.gpsParts;let a=coord(e.from),b=coord(e.to), parts=[];const add=(id,line)=>parts.push({points:line||coords(id),source:id,gap:false});const gap=(points)=>parts.push({points,source:null,gap:true});
 if(e.kind==='lift'){let k=e.requires[0]?.slice(2);if(k==='newgold')k='newgoldlift';if(GM[k]){let c=coords(k);add(k,delta(a,c[0])<=delta(a,c.at(-1))?c:[...c].reverse());}else gap([a,b]);}
 else if(e.kind==='walk')gap([a,...(e.walkPoints||[]),b]);
+else if(e.from==='pinkT'&&e.to==='yellowT')gap([a,...PINK_YELLOW_PINS,b]);
 else if(e.from==='pinkT'&&e.to==='pinkJoin')add('pinkTopLink');
 else if(e.from==='newredT'&&e.to==='pinkJoin'){add('newredTopLink');add('newredrun');}
 else if(e.from==='pinkJoin'&&e.to==='pinkMid')add('pinkrun',cutAt(coords('pinkrun'),b).before);
@@ -532,7 +550,7 @@ else if(e.from==='newredB'&&e.to==='pinkB'){gap([a,[128.6813608,37.6419319]]);ad
 else if(e.from==='redT'&&e.to==='newredT'){add('redtop');add('bluecross');gap([coords('bluecross').at(-1),b]);}
 else if(e.from==='newredT'&&e.to==='blueB'){add('newredTopLink');add('bluerun');}
 else if(e.from==='redT'&&e.to==='newredB'&&e.requires.includes('S:red')){add('redtop');add('redrun',cutAt(coords('redrun'),coords('redBoardLink')[0]).before);add('redBoardLink');}
-else if(e.from==='redT'&&e.to==='newredB'&&e.requires.includes('S:redpara')){add('redpara',cutAt(cutAt(coords('redpara'),a).after,coords('redparaBoardLink')[0]).before);add('redparaBoardLink');}
+else if((e.from==='redT'||e.from==='blueT')&&e.to==='newredB'&&e.requires.includes('S:redpara')){add('redpara',cutAt(cutAt(coords('redpara'),a).after,coords('redparaBoardLink')[0]).before);add('redparaBoardLink');}
 else{let k=e.requires.map(x=>x.slice(2));let h=k.includes('rain4')?'rain4':k[0];if(h==='redpara'){let c=cutAt(coords('redpara'),a).after;if(k.includes('redgold')){add('redpara',cutAt(c,RED_GOLD_CONNECTOR[0]).before);gap(RED_GOLD_CONNECTOR);add('redgold');gap([coords('redgold').at(-1),b]);}else add('redpara',c);}
 else if(h==='goldpara'){add('goldpara');add('redpara');}
 else if(h==='goldvalley'){add('val1');add('val2');}
@@ -822,13 +840,15 @@ const Scenery = (() => {
 
 </script>
 <script>
+const HIDDEN_NODE_IDS=["pinkJoin","pinkMid"];
+</script>
+<script>
 // 지도: 캔버스에 설면·슬로프·리프트·경로를 그린다. 확대/이동/손가락 두 개 확대, 위아래 뒤집기(북쪽 아래) 지원.
 const NaviMap = (() => {
   const { toW } = GEO;
   const LV_COLOR = ['#2fae6b', '#2fae6b', '#3d7be8', '#2b2d42', '#2b2d42', '#d94a4f'];
   const ROUTE_COLOR = '#7c6cf0', ACTIVE_COLOR = '#ff8a2b';
   const MIN_S = 0.07, MAX_S = 4, TAP_PX = 8, HIT_PX = 20;
-  const JUNCTIONS = new Set(['pinkJoin', 'pinkMid']);
 
   const cv = document.getElementById('map');
   const ctx = cv.getContext('2d');
@@ -893,7 +913,7 @@ const NaviMap = (() => {
     skiPaths = Object.fromEntries(Object.entries(byLevel).map(([k, v]) => [k, pathOf(v)]));
     linkPath = pathOf(links);
     liftPath = pathOf(lifts);
-    stations = Object.values(N).filter((n) => !JUNCTIONS.has(n.id)).map((n) => ({ id: n.id, name: n.name, w: toW(n.lon, n.lat) }));
+    stations = Object.values(N).filter((n) => !HIDDEN_NODE_IDS.includes(n.id)).map((n) => ({ id: n.id, name: n.name, w: toW(n.lon, n.lat) }));
     const all = stations.map((s) => s.w);
     for (const g of Object.values(GM)) for (const pt of g.coords) all.push(toW(pt[0], pt[1]));
     bounds = boundsOf(all);
@@ -1344,14 +1364,13 @@ const SKILLS = [
   { key: 'expert', label: '최상급', level: 5 },
 ];
 const LV_COLORS = ['#2fae6b', '#2fae6b', '#3d7be8', '#2b2d42', '#2b2d42', '#d94a4f'];
-const HIDDEN_NODES = new Set(['pinkJoin', 'pinkMid']); // 지도 위 갈림길 점은 고를 필요가 없다
 
 // 지점의 해발고도(m). 지형 자료가 없으면 null
 const eleOf = (id) => (TERRAIN.nodeEle && TERRAIN.nodeEle[id] != null ? TERRAIN.nodeEle[id] : null);
 
 const Places = (() => {
   const facilities = POI091.enrich(P, SOURCES).filter((p) => p.anchor); // 길이 이어지는 시설만 목적지로 쓴다
-  const nodes = Object.values(N).filter((n) => !HIDDEN_NODES.has(n.id));
+  const nodes = Object.values(N).filter((n) => !HIDDEN_NODE_IDS.includes(n.id));
   const list = [
     ...nodes.map((n) => ({ key: 'n:' + n.id, type: 'node', id: n.id, name: n.name, sub: eleOf(n.id) != null ? `리프트·지점 · 해발 ${eleOf(n.id)}m` : '리프트·지점', cat: '리프트·지점', anchor: n.id, alias: n.alias })),
     ...facilities.map((p) => ({ key: 'p:' + p.id, type: 'poi', id: p.id, name: p.name, sub: p.location || p.cat, cat: p.cat, anchor: p.anchor, alias: p.aliases || [] })),
