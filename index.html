@@ -1258,14 +1258,18 @@ const NaviMap = (() => {
 
 </script>
 <script>
+const STATUS_CFG={"url":"https://ss-people0.github.io/ski-cctv/data/slopes.json","resortId":"yongpyong","link":"https://ss-people0.github.io/ski-cctv/","alwaysClosed":[]};
+</script>
+<script>
 // 슬로프·리프트 운영 현황: CCTV 사이트가 모으는 slopes.json을 읽어 "지금 닫힌 곳"을 알려 준다.
-// STATUS_CFG = {url, resortId, link}. url이 비어 있으면 이 기능은 꺼진다.
-// 원칙: 오늘 값이 아니거나 읽지 못하면 아무것도 단정하지 않는다(틀린 안내보다 안내 없음이 낫다).
+// STATUS_CFG = {url, resortId, link, alwaysClosed}. url이 비어 있으면 이 기능은 꺼진다.
+// 실시간 현황은 오늘 값을 확인했을 때만 표시한다.
 const SlopeStatus = (() => {
   const REFRESH_MS = 10 * 60 * 1000;        // 서버 캐시와 같은 10분
   const TZ = 'Asia/Seoul';
   const listeners = new Set();
-  const unknown = (reason) => ({ known: false, reason, closed: new Set(), period: null, asOf: null });
+  const alwaysClosed = STATUS_CFG.alwaysClosed ?? [];
+  const unknown = (reason) => ({ known: false, reason, closed: new Set(alwaysClosed), period: null, asOf: null });
   let model = unknown('아직 받지 못했어요');
 
   // CCTV 쪽 이름 → 길안내 식별자. 길안내의 STATUS(식별자→한글 이름)를 거꾸로 써서 표를 따로 만들지 않는다.
@@ -1320,6 +1324,7 @@ const SlopeStatus = (() => {
       for (const key of open) closed.delete(key);
       for (const row of resort.lifts || []) { const k = LIFT_KEY.get(row.name); if (k && row[period] === 'CLOSE') closed.add(k); }
     }
+    for (const key of alwaysClosed) closed.add(key);
     return { known: true, period, closed, asOf: resort.fetchedAt, reason: '' };
   }
 
@@ -1487,9 +1492,6 @@ function planRoute(from, to, skillKey, { onlyOpen = false, provisional = true } 
   };
 }
 
-</script>
-<script>
-const STATUS_CFG={"url":"https://ss-people0.github.io/ski-cctv/data/slopes.json","resortId":"yongpyong","link":"https://ss-people0.github.io/ski-cctv/"};
 </script>
 <script>
 const COLLECTOR={"endpoint":"","resort":"yongpyong","bbox":[128.632,37.596,128.722,37.66],"contact":"","consentVersion":"2026-12-02-draft"};
@@ -1926,8 +1928,8 @@ const Recorder = (() => {
   $('openSeg').addEventListener('click', (ev) => { const b = ev.target.closest('[data-open]'); if (b) setOnlyOpen(b.dataset.open === '1'); });
   function renderStatus() {
     const m = SlopeStatus.get(), line = $('statusLine'), seg = $('openSeg');
-    NaviMap.setClosed(m.known ? m.closed : new Set());
-    $('legendClosed').hidden = !(m.known && m.closed.size);
+    NaviMap.setClosed(m.closed);
+    $('legendClosed').hidden = !m.closed.size;
     if (!SlopeStatus.enabled()) { line.hidden = true; seg.hidden = true; return; }
     const link = `<a href="${esc(STATUS_CFG.link)}" target="_blank" rel="noopener">CCTV에서 보기</a>`;
     if (!m.known) { seg.hidden = true; line.hidden = false; line.innerHTML = `운영 현황: ${esc(m.reason)}. 열었는지는 ${link}에서 확인해 주세요.`; return; }
