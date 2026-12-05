@@ -430,7 +430,7 @@ const E = [
   {"id":"f10","from":"n5191731952","to":"n5191730818","name":"걸어서 이동","kind":"walk","level":null,"requires":[],"source":"field","confidence":"B","detail":"","cost":3},
   {"id":"f11","from":"n5191731952","to":"n5191731954","name":"걸어서 이동","kind":"walk","level":null,"requires":[],"source":"field","confidence":"B","detail":"","cost":3},
   {"id":"f12","from":"n5191731954","to":"n5191731952","name":"걸어서 이동","kind":"walk","level":null,"requires":[],"source":"field","confidence":"B","detail":"","cost":3},
-  {"id":"e-estimate-new-orange-top","kind":"ski","name":"뉴 오렌지","level":2,"requires":["S:new-orange-top"],"source":"estimate","confidence":"C","detail":"추정: 뉴오렌지 리프트 정상과 2번 갈림길을 잇는 직선입니다. 실제 길과 다를 수 있어요.","cost":1,"vertices":[0,1],"from":"neworangeT","to":"n5191731836"}
+  {"id":"e-estimate-new-orange-top","kind":"ski","name":"뉴 오렌지","level":2,"requires":["S:new-orange-top"],"source":"estimate","confidence":"B","detail":"","cost":1,"vertices":[0,1],"from":"neworangeT","to":"n5191731836"}
 ];
 const P = [
   {"id":"ski-house","name":"스키하우스 · J-센터","cat":"안내","building":"center","floor":null,"aliases":["스키 하우스","제이센터","J center"],"source":"facility-center","evidenceConfidence":"B","confidence":"C","exactCoord":null,"access":"area","note":"중앙매표소가 있는 베이스 건물","tel":"","operation":""},
@@ -565,7 +565,7 @@ const G = [
   {"id":"new-orange","kind":"lift","name":"뉴 오렌지 리프트","level":null,"osm":535718869,"coords":[[127.3455505,37.2158654],[127.3453959,37.215347],[127.3452075,37.2147155],[127.3448611,37.2135543],[127.3445058,37.212363],[127.3441738,37.2112503],[127.343767,37.2098862],[127.3437027,37.209671]],"source":"osm","confidence":"B","liftType":"chair"},
   {"id":"orange","kind":"lift","name":"오렌지 리프트","level":null,"osm":535718870,"coords":[[127.3465519,37.215531],[127.3460774,37.2142117],[127.3458827,37.2136702],[127.3454067,37.2123465],[127.3449661,37.2111212]],"source":"osm","confidence":"B","liftType":"chair"},
   {"id":"lemon","kind":"lift","name":"레몬 리프트","level":null,"osm":535718871,"coords":[[127.347157,37.2154511],[127.3469526,37.2148087],[127.3467036,37.2140266],[127.346514,37.2134307],[127.3463882,37.2130355]],"source":"osm","confidence":"B","liftType":"chair"},
-  {"id":"new-orange-top","kind":"ski","name":"뉴 오렌지","level":2,"coords":[[127.3437027,37.209671],[127.3444605,37.2114473]],"source":"estimate","confidence":"C"}
+  {"id":"new-orange-top","kind":"ski","name":"뉴 오렌지","level":2,"coords":[[127.3437027,37.209671],[127.3444605,37.2114473]],"source":"estimate","confidence":"B"}
 ];
 const GM = Object.fromEntries(G.map(shape => [shape.id, shape]));
 
