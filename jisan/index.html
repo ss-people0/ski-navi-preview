@@ -1275,7 +1275,7 @@ const NaviMap = (() => {
 
 </script>
 <script>
-const STATUS_CFG={"url":"","resortId":"jisan","link":"","slopeAliases":{"1 (레몬)":"S:lemon-1","2 (오렌지)":"S:orange-2"},"alwaysClosed":[]};
+const STATUS_CFG={"url":"https://ss-people0.github.io/ski-cctv/data/slopes.json","resortId":"jisan","slopeAliases":{"1·1 (레몬)":"S:lemon-1","1 (레몬)":"S:lemon-1","2 (오렌지)":"S:orange-2"},"link":"https://ss-people0.github.io/ski-cctv/","alwaysClosed":[]};
 </script>
 <script>
 // 슬로프·리프트 운영 현황: CCTV 사이트가 모으는 slopes.json을 읽어 "지금 닫힌 곳"을 알려 준다.
@@ -1316,6 +1316,9 @@ const SlopeStatus = (() => {
     return 'off';
   }
 
+  // 행의 지금 시간대 상태. 용평·하이원은 day/night 칸, 지산은 줄마다 slot(주간·야간·심야)+state 라서 둘 다 읽는다.
+  const stateOf = (row, period) => row[period] ?? (row.slot?.includes(period === 'day' ? '주간' : '야간') ? row.state : undefined);
+
   function compute(file, now = new Date()) {
     const resort = (file.resorts || []).find((r) => r.id === STATUS_CFG.resortId);
     const t = kst(now);
@@ -1335,11 +1338,11 @@ const SlopeStatus = (() => {
       const open = new Set();
       for (const row of resort.slopes || []) {
         const key = aliases && Object.hasOwn(aliases, row.name) ? aliases[row.name] : SLOPE_KEY.get(row.name);
-        if (key && row[period] === 'CLOSE') closed.add(key);
-        if (grouped?.has(key) && row[period] === 'OPEN') open.add(key);
+        if (key && stateOf(row, period) === 'CLOSE') closed.add(key);
+        if (grouped?.has(key) && stateOf(row, period) === 'OPEN') open.add(key);
       }
       for (const key of open) closed.delete(key);
-      for (const row of resort.lifts || []) { const k = LIFT_KEY.get(row.name); if (k && row[period] === 'CLOSE') closed.add(k); }
+      for (const row of resort.lifts || []) { const k = LIFT_KEY.get(row.name); if (k && stateOf(row, period) === 'CLOSE') closed.add(k); }
     }
     for (const key of alwaysClosed) closed.add(key);
     // sameAs: {따르는 키: 기준 키} — 기준이 닫히면 따르는 쪽도 닫힌다(D1과 같은 스위치로 묶는 선 등)
