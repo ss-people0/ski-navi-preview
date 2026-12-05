@@ -315,7 +315,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 <script>
 // © OpenStreetMap contributors, ODbL 1.0. See SOURCES.md.
-const SOURCES={"official":"https://mapi.wellihillipark.com/webpage/ski/ski.asp","slopes":"https://mapi.wellihillipark.com/webpage/ski/ski02.asp","lifts":"https://mapi.wellihillipark.com/webpage/ski/ski03.asp","season":"https://www.wellihillipark.com/home/customer/notice/detail?seq=925","gps":"https://www.openstreetmap.org/copyright","osm":"https://api.openstreetmap.org/api/0.6/map?bbox=128.219,37.465,128.275,37.513","graph":"https://raw.githubusercontent.com/powder-nomad/open-ski-data/main/registry/kr/gangwon/wellihilli-park/slope-graph.json","food":"https://www.wellihillipark.com/condo/convenience-facility/eat-drink","house":"https://wapi.wellihillipark.com/sub3/jpn/guide/guide_01_new.asp?idx=1033","houseGuide":"https://wapi.wellihillipark.com/sub3/eng/ski_snowboard/ski_snowboard_03.asp","patrol":"https://wapi.wellihillipark.com/sub3/eng/ski_snowboard/ski_snowboard_05.asp","locker":"https://www.wellihillipark.com/"};
+const SOURCES={"official":"https://mapi.wellihillipark.com/webpage/ski/ski.asp","slopes":"https://mapi.wellihillipark.com/webpage/ski/ski02.asp","lifts":"https://mapi.wellihillipark.com/webpage/ski/ski03.asp","season":"https://www.wellihillipark.com/home/customer/notice/detail?seq=925","gps":"https://www.openstreetmap.org/copyright","osm":"https://api.openstreetmap.org/api/0.6/map?bbox=128.219,37.465,128.275,37.513","graph":"https://raw.githubusercontent.com/powder-nomad/open-ski-data/main/registry/kr/gangwon/wellihilli-park/slope-graph.json","food":"https://www.wellihillipark.com/condo/convenience-facility/eat-drink","house":"https://wapi.wellihillipark.com/sub3/jpn/guide/guide_01_new.asp?idx=1033","houseGuide":"https://wapi.wellihillipark.com/sub3/eng/ski_snowboard/ski_snowboard_03.asp","patrol":"https://wapi.wellihillipark.com/sub3/eng/ski_snowboard/ski_snowboard_05.asp","locker":"https://www.wellihillipark.com/","parkingGuide":"https://www.wellihillipark.com/home/guide/map/car","parkingDiagram":"https://www.wellihillipark.com/data/common/DataFiles/upload/image//facilities/fcts_contents/directions/176549775319729448.jpg","dunnaeShuttle":"https://www.wellihillipark.com/home/guide/map/ktx","oneDayLocker":"https://www.wellihillipark.com/home/customer/notice/detail?seq=930","wonjuShuttle":"https://www.wellihillipark.com/home/guide/map/wp-shuttle","cuRecruit":"https://www.pc.go.kr/portal/participation/participation-openplace/participation-openplace-all?articleSeq=291551","hostelAccess":"https://access.visitkorea.or.kr/acm/detail.do?cotId=e3f02f1e-ce53-4fa3-893c-f433ad848c4a","bravoToiletOsm":"https://www.openstreetmap.org/way/1036272168","hostelDiningOsm":"https://www.openstreetmap.org/way/1037968132","suriOsm":"https://www.openstreetmap.org/node/10216286266","condoFront":"https://wapi.wellihillipark.com/sub3/eng/accommodation/accommodation_04.asp","recreation":"https://wapi.wellihillipark.com/sub3/eng/subsidiary/subsidiary_02.asp","skiShop":"https://mom-mom.net/shop/products/6b063d3179c31143d525d827","sledNotice":"https://www.wellihillipark.com/home/customer/notice/detail?seq=929","bravoDiningOsm":"https://www.openstreetmap.org/way/1036272169"};
 const LEVEL=['초급','초중급','중급','중상급','상급','최상급'];
 const N={}; function n(id,name,lat,lon,alias=[],zone=''){N[id]={id,name,lat,lon,alias,zone};}
 n('familyB','패밀리 리프트 승차장',37.4908622,128.2486226,[],'메인'); // OSM 9546976557
@@ -486,10 +486,47 @@ p("deli","델리카트슨","카페",null,"스키하우스 1층",["커피","푸�
 p("peoples","피플떡볶이","식당",null,"스키하우스 1층",["분식","떡볶이"],"food","A");
 p("noodle","누들누들","식당",null,"스키하우스 1층",["국수","면"],"food","A");
 p("wells","웰성각","식당",null,"스키하우스 1층",["중식"],"food","A");
-p("romerean","로메레안","식당",null,"본관 콘도 3층",["조식","뷔페"],"food","A");
-p("jayeon","자연차림","식당",null,"본관 콘도 3층",["한식"],"food","A");
-p("mumu","스노우무무","카페",null,"본관 콘도 3층",["커피"],"food","A");
-p("papa","파파치킨","식당",null,"콘도 별관 1층",["치킨"],"food","A");
+p("romerean","로메레안","식당",null,"본관 콘도 3층",["조식","뷔페"],"food","A","033-340-3304 / 033-340-3542");
+p("jayeon","자연차림","식당",null,"본관 콘도 3층",["한식"],"food","A","033-340-3301");
+p("mumu","스노우무무","카페",null,"본관 콘도 3층",["커피"],"food","A","033-340-3326");
+p("papa","파파치킨","식당",null,"콘도 별관 1층",["치킨"],"food","A","033-342-3631");
+p("cuMain","CU 웰리힐리파크점","편의점",null,"본관 콘도 1층",["편의점","씨유","마트"],"cuRecruit","B","");
+p("wcHostel","유스호스텔 장애인 화장실","화장실",null,"유스호스텔에 2개 · 층 미확인",["화장실","wc","장애인화장실"],"hostelAccess","C","");
+p("wcBravo","브라보 화장실","화장실",null,"뉴브라보 하차장 일대 · 공개 지도 건물",["화장실","wc","뉴브라보"],"bravoToiletOsm","C","");
+p("bravoSnack","브라보스낵","식당",null,"뉴브라보 하차장 일대 · 층 미확인",["브라보스낵","라운지","분식"],"bravoDiningOsm","C","");
+p("ssangdi","쌍디족발&포차","식당",null,"콘도 별관 2층",["족발","포차","야식"],"food","B","033-340-3527");
+p("deliHilli","델리힐리","카페",null,"정상휴게소 1층",["정상카페","커피","곤돌라"],"food","B","033-340-3323");
+p("summitRest","정상휴게소","휴게시설",null,"정상부 · 델리힐리 입점 건물",["정상","휴게소","곤돌라"],"food","C","");
+p("mamaPizza","마마피자 (MAMA PIZZA)","식당",null,"본관 콘도 1층",["피자","마마피자"],"food","B","033-340-3313");
+p("cafeteriaWest","카페테리아","식당",null,"서관 콘도 2층",["단체식당","단체식","카페테리아"],"food","B","033-340-3315 / 033-340-3317");
+p("selfBbq","셀프바비큐","식당",null,"서관 콘도 2층 야외테라스",["바베큐","bbq","테라스"],"food","B","033-340-3551 / 033-340-3317");
+p("hostelDining","유스호스텔 식당","식당",null,"유스호스텔 식당 건물 · 층 미확인",["유스호스텔","단체식"],"hostelDiningOsm","C","");
+p("suriShelter","수리정","휴게시설",null,"리조트 인근 산책로의 정자",["정자","쉼터","수리정"],"suriOsm","C","");
+p("updown","UPDOWN 스키용품샵","쇼핑",null,"스키하우스 1층",["업다운","헬멧","고글","장갑","스키샵"],"skiShop","C","");
+p("oneDayLockerWest","원데이락커 커플A","보관소",null,"서관 1층 · 열쇠는 스키하우스 지하 1층에서 수령",["장비보관","락커","라커","커플"],"oneDayLocker","B","");
+p("lockerDesk","장비보관소 접수처","보관소",null,"스키하우스 지하 1층 · 원데이락커 열쇠 수령·반납",["장비보관","락커","열쇠","보관소"],"oneDayLocker","B","");
+p("frontMain","콘도 프런트","안내센터",null,"본관 콘도 3층",["프론트","체크인","안내"],"condoFront","B","033-340-3770 / 033-340-3771");
+p("bowling","볼링장","오락",null,"콘도 별관 1층",["볼링"],"recreation","B","");
+p("billiard","당구카페","오락",null,"콘도 별관 1층",["당구","포켓볼"],"recreation","B","");
+p("tableTennis","탁구장","오락",null,"콘도 별관 1층",["탁구"],"recreation","B","");
+p("badminton","배드민턴장","오락",null,"콘도 별관 3층 다목적 체육관",["배드민턴","체육관"],"recreation","B","");
+p("westShuttle","리조트 셔틀 승강장","셔틀",null,"서관 앞 대형버스 주차장 · 둔내역·원주 방면",["셔틀","정류장","둔내","원주"],"dunnaeShuttle","C","");
+p("dunnaeStop","둔내역 셔틀 정류장","셔틀",null,"KTX 둔내역 정류장 · 리조트행",["셔틀","둔내역","정류장","ktx"],"dunnaeShuttle","C","");
+p("parkMainMember","본관 회원전용 주차장","주차장",null,"본관 3층 회원전용 구역",["주차장","회원"],"parkingGuide","B","");
+p("parkMainPublic","본관 일반 주차장","주차장",null,"본관 3층 일반 차량 구역",["주차장","일반주차"],"parkingGuide","B","");
+p("parkBanquet","대연회장 회원전용 주차장","주차장",null,"대연회장 앞 3층 구역",["주차장","대연회장","회원"],"parkingGuide","B","");
+p("parkHostelGround","유스호스텔 지상 주차장","주차장",null,"유스호스텔 지상",["주차장","주차패스"],"parkingGuide","C","");
+p("parkHostelB1","유스호스텔 지하 주차장","주차장",null,"유스호스텔 지하 1층",["주차장","주차패스"],"parkingGuide","B","");
+p("parkEast","동관 주차장","주차장",null,"동관 일반 차량 구역 · 층 미확인",["주차장","일반주차"],"parkingGuide","C","");
+p("parkWest1","서관 1층 주차장","주차장",null,"서관 1층 일반 차량 구역",["주차장","일반주차"],"parkingGuide","B","");
+p("parkWestB1","서관 지하 주차장","주차장",null,"서관 지하 1층 일반 차량 구역",["주차장","일반주차"],"parkingDiagram","B","");
+p("parkWater","워터플래닛 주차장","주차장",null,"워터플래닛 일반 차량 구역",["주차장","일반주차","워터파크"],"parkingGuide","C","");
+p("parkLawn","잔디광장 주차장","주차장",null,"잔디광장 일반 차량 구역",["주차장","일반주차"],"parkingGuide","C","");
+p("evWest","서관 전기차 충전소","충전소",null,"서관 지하 1층 주차장",["충전기","전기차","ev"],"parkingDiagram","B","");
+p("evBanquet","대연회장 전기차 충전소","충전소",null,"대연회장 3층 주차장",["충전기","전기차","ev"],"parkingDiagram","B","");
+p("evHostel","유스호스텔 전기차 충전소","충전소",null,"유스호스텔 앞",["충전기","전기차","ev"],"parkingDiagram","C","");
+p("evWater","워터플래닛 전기차 충전소","충전소",null,"워터플래닛 주차장 일대 3개 구역",["충전기","급속","전기차","ev"],"parkingDiagram","C","");
+p("evEntrance","리조트 입구 전기차 충전소","충전소",null,"리조트 입구 주차장",["충전기","완속","전기차","ev"],"parkingDiagram","C","");
 const STATUS={"L:family":"패밀리 리프트","L:delta":"델타 리프트","L:bravo":"브라보 리프트","L:challenge":"챌린지 리프트","L:echo":"에코 리프트","L:gondola":"곤돌라","L:newalpha":"뉴알파 리프트","L:alpha":"알파 리프트","L:carpet":"이동 벨트","S:a2":"알파 A2","S:a3":"알파 A3","S:b1":"브라보 B1","S:b2":"브라보 B2","S:c1":"챌린지 C1","S:c2":"챌린지 C2","S:c3":"챌린지 C3","S:c4":"챌린지 C4","S:c5":"챌린지 C5","S:d1":"델타 D1","S:dplus":"델타 D+","S:d1top":"델타 D1","S:e1":"에코 E1","S:e2":"에코 E2","S:e3":"에코 E3","S:s1":"스타 익스프레스 S1","S:s2":"스타 익스프레스 S2","S:starLink":"스타 익스프레스 S1에서 S2로 이어지는 길"};
 const BASE_OPEN=[]; // 개장일 및 코스별 개방 여부는 현장 공지 확인
 // ENGINE: 수정 금지
@@ -501,18 +538,20 @@ if(typeof module!=='undefined')module.exports={N,E,P,STATUS,BASE_OPEN,LEVEL,SOUR
 <script>
 const POI091=(()=>{
 // 스키하우스 구역 이름표: OSM 1036272160 장비대여소 외곽의 중심. 실제 출입구 미확인.
-const B={"skiHouse":{"name":"스키하우스","anchor":"gondolaB","coord":[128.249511,37.490718],"confidence":"C"},"main":{"name":"본관 콘도","anchor":null},"annex":{"name":"콘도 별관","anchor":null}};
+const B={"skiHouse":{"name":"스키하우스","anchor":"gondolaB","coord":[128.249511,37.490718],"confidence":"C","hint":"곤돌라 승차장 근처까지 안내"},"main":{"name":"본관 콘도","anchor":"gondolaB","confidence":"C","hint":"곤돌라 승차장 근처까지 안내"},"annex":{"name":"콘도 별관","anchor":"gondolaB","confidence":"C","hint":"곤돌라 승차장 근처까지 안내"},"hostel":{"name":"유스호스텔","anchor":"familyB","confidence":"C","hint":"패밀리 승차장 근처까지 안내"},"bravoRest":{"name":"뉴브라보 하차장 일대","anchor":"bravoT","confidence":"C","hint":"브라보 하차장 근처까지 안내"},"summitRest":{"name":"정상휴게소","anchor":"gondolaT","confidence":"C","hint":"곤돌라 하차장 근처까지 안내"},"west":{"name":"서관 콘도","anchor":"gondolaB","confidence":"C","hint":"곤돌라 승차장 근처까지 안내"},"outdoor":{"name":"리조트 야외","anchor":null},"dunnae":{"name":"KTX 둔내역","anchor":null},"banquet":{"name":"대연회장","anchor":null},"east":{"name":"동관 콘도","anchor":null},"water":{"name":"워터플래닛","anchor":null},"lawn":{"name":"잔디광장","anchor":null},"entrance":{"name":"리조트 입구","anchor":null}};
 const src={"food":"https://www.wellihillipark.com/condo/convenience-facility/eat-drink","house":"https://wapi.wellihillipark.com/sub3/jpn/guide/guide_01_new.asp?idx=1033","houseGuide":"https://wapi.wellihillipark.com/sub3/eng/ski_snowboard/ski_snowboard_03.asp","patrol":"https://wapi.wellihillipark.com/sub3/eng/ski_snowboard/ski_snowboard_05.asp","locker":"https://www.wellihillipark.com/"};
-const existing={"ticket":["skiHouse",null],"gearRent":["skiHouse",null],"clothesRent":["skiHouse",null],"locker":[null,null],"dayLocker":["skiHouse",null],"outdoorRack":[null,null],"patrol":[null,null],"medical":[null,null],"deli":["skiHouse",1],"peoples":["skiHouse",1],"noodle":["skiHouse",1],"wells":["skiHouse",1],"romerean":["main",3],"jayeon":["main",3],"mumu":["main",3],"papa":["annex",1]};
+const existing={"ticket":["skiHouse",null],"gearRent":["skiHouse",null],"clothesRent":["skiHouse",null],"locker":[null,null],"dayLocker":["skiHouse",null],"outdoorRack":[null,null],"patrol":[null,null],"medical":[null,null],"deli":["skiHouse",1],"peoples":["skiHouse",1],"noodle":["skiHouse",1],"wells":["skiHouse",1],"romerean":["main",3],"jayeon":["main",3],"mumu":["main",3],"papa":["annex",1],"cuMain":["main",1],"wcHostel":["hostel",null],"wcBravo":["bravoRest",null],"bravoSnack":["bravoRest",null],"ssangdi":["annex",2],"deliHilli":["summitRest",1],"summitRest":["summitRest",null],"mamaPizza":["main",1],"cafeteriaWest":["west",2],"selfBbq":["west",2],"hostelDining":["hostel",null],"suriShelter":["outdoor",null],"updown":["skiHouse",1],"oneDayLockerWest":["west",1],"lockerDesk":["skiHouse",-1],"frontMain":["main",3],"bowling":["annex",1],"billiard":["annex",1],"tableTennis":["annex",1],"badminton":["annex",3],"westShuttle":["west",null],"dunnaeStop":["dunnae",null],"parkMainMember":["main",3],"parkMainPublic":["main",3],"parkBanquet":["banquet",3],"parkHostelGround":["hostel",null],"parkHostelB1":["hostel",-1],"parkEast":["east",null],"parkWest1":["west",1],"parkWestB1":["west",-1],"parkWater":["water",null],"parkLawn":["lawn",null],"evWest":["west",-1],"evBanquet":["banquet",3],"evHostel":["hostel",null],"evWater":["water",null],"evEntrance":["entrance",null]};
+const operation={"ssangdi":"17:00~02:00, 21:00 이후 포장 운영 (마지막 주문 30분 전) (2026-12-05 확인)","deliHilli":"2026.12.18부터 09:30~16:30·18:30~21:30, 관광곤돌라 운영에 따라 변경 (마지막 주문 30분 전) (2026-12-05 확인)","mamaPizza":"2026.12.04~2027.03.07 11:00~20:00 (마지막 주문 30분 전) (2026-12-05 확인)","cafeteriaWest":"단체 예약 시 운영 (2026-12-05 확인)","selfBbq":"공식 안내 미운영 (2026-12-05 확인)","oneDayLockerWest":"26/27 시즌 온라인 사전 예약 (2026-12-05 확인)","lockerDesk":"26/27 시즌 주간 운영일 08:30~17:00, 야간 08:30~22:30, 심야 08:30~24:30 (2026-12-05 확인)","westShuttle":"2026.12.11~2027.02.28 겨울 시간표는 공식 안내 참조 · 원주편은 원주셔틀 안내 참조 (2026-12-05 확인)","dunnaeStop":"2026.12.11~2027.02.28 겨울 시간표는 공식 안내 참조 (2026-12-05 확인)","parkMainMember":"여름·겨울 성수기 회원전용 · 미등록 차량 입차 불가 (2026-12-05 확인)","parkBanquet":"여름·겨울 성수기 회원전용 · 미등록 차량 입차 불가 (2026-12-05 확인)","parkHostelGround":"여름·겨울 성수기 주차패스 전용 · 미등록 차량 입차 불가 (2026-12-05 확인)","parkHostelB1":"여름·겨울 성수기 주차패스 전용 · 미등록 차량 입차 불가 (2026-12-05 확인)","evBanquet":"성수기 주차장 진입은 회원전용 (2026-12-05 확인)","deli":"2026.12.04~2027.03.07 일~목 08:00~22:00, 금·토 08:00~24:00 (마지막 주문 30분 전) (2026-12-05 확인)","peoples":"2026.12.04~2027.03.07 일~목 08:00~22:00, 금·토 08:00~24:00 (재료 소진·스키장 운영에 따라 변경) (2026-12-05 확인)","noodle":"2026.12.19~2027.02.21 일~목 08:00~22:00, 금·토 08:00~24:00 (재료 소진·스키장 운영에 따라 변경) (2026-12-05 확인)","wells":"2026.12.04~2027.03.07 운영 안내 · 요일별 시간은 공식 표기 중복으로 미확인 (2026-12-05 확인)","romerean":"2026.12.04~2027.03.07 조식 뷔페 07:00~10:00 (마지막 주문 30분 전) (2026-12-05 확인)","jayeon":"일~목 07:00~21:00, 금·토 07:00~22:00 (마지막 주문 30분 전) (2026-12-05 확인)","mumu":"07:00~22:00 (마지막 주문 30분 전) (2026-12-05 확인)","papa":"2026.12.04~2027.03.07 15:00~02:00, 21:00 이후 포장 운영 (마지막 주문 30분 전) (2026-12-05 확인)"};
 const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\s·&()\-_.]/g,'');
 function enrich(P,SOURCES){
   Object.assign(SOURCES,src);
   for(const p of P){
-    const [building,floor,landmark]=existing[p.id]||[];
-    p.anchor ??= B[building]?.anchor ?? null;
+    const [building,floor,landmark,useGroupAnchor=true]=existing[p.id]||[];
+    if (useGroupAnchor) p.anchor ??= B[building]?.anchor ?? null;
+    if (useGroupAnchor && p.anchor && B[building]?.hint && !String(p.location).includes(B[building].hint)) p.location = [p.location, B[building].hint].filter(Boolean).join(' · ');
     if (p.anchor && B[building]?.confidence) p.confidence = B[building].confidence;
     Object.assign(p,{building:building??null,floor:floor??null,landmark:landmark??null,
-      exactCoord:null,access:p.anchor?'area':p.confidence==='U'?'unknown':'location',operation:'미확인'});
+      exactCoord:null,access:p.anchor?'area':p.confidence==='U'?'unknown':'location',operation:operation[p.id]??'미확인'});
   }
   return P;
 }
