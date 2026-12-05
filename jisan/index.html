@@ -502,7 +502,7 @@ const P = [
   {"id":"shuttle-stadium","name":"종합운동장역 셔틀","cat":"셔틀","building":"shuttle","floor":null,"aliases":[],"source":"facility-transit","evidenceConfidence":"B","confidence":"B","exactCoord":null,"access":"location","note":"서울 종합운동장역 1번 출구","tel":"","operation":"","anchor":null,"location":"셔틀 승강장 · 서울 종합운동장역 1번 출구"},
   {"id":"bus","name":"지산리조트입구 정류장","cat":"교통","building":"outside","floor":null,"aliases":[],"source":"facility-transit","evidenceConfidence":"B","confidence":"B","exactCoord":null,"access":"location","note":"지산마트 앞 12번 버스 하차","tel":"","operation":"","anchor":null,"location":"리조트 외부 · 지산마트 앞 12번 버스 하차"}
 ];
-const STATUS = {"S:lemon-1":"1 (레몬)","S:orange-2":"2 (오렌지)","L:lemon":"레몬","L:orange":"오렌지","L:new-orange":"뉴 오렌지","L:blue":"블루","L:silver":"실버","S:blue-face":"5 (블루)","S:outer-run":"7 (실버)"};
+const STATUS = {"S:lemon-1":"1 (레몬)","S:orange-2":"2 (오렌지)","L:lemon":"레몬","L:orange":"오렌지","L:new-orange":"뉴 오렌지","L:blue":"블루","L:silver":"실버","S:blue-face":"5 (블루)","S:outer-run":"7 (실버)","S:silver-face":"6 (실버)"};
 const solve = (typeof module !== 'undefined' ? require('../../../app/src/graph-solver') : makeGraphSolver)(N, E);
 if (typeof module !== 'undefined') module.exports = {N, E, P, STATUS, LEVEL, SOURCES, solve};
 
@@ -1275,7 +1275,7 @@ const NaviMap = (() => {
 
 </script>
 <script>
-const STATUS_CFG={"url":"https://ss-people0.github.io/ski-cctv/data/slopes.json","resortId":"jisan","slopeAliases":{"1·1 (레몬)":"S:lemon-1","1 (레몬)":"S:lemon-1","2 (오렌지)":"S:orange-2","5 (블루)":"S:blue-face","7 (실버)":"S:outer-run"},"link":"https://ss-people0.github.io/ski-cctv/","alwaysClosed":[]};
+const STATUS_CFG={"url":"https://ss-people0.github.io/ski-cctv/data/slopes.json","resortId":"jisan","slopeAliases":{"1·1 (레몬)":"S:lemon-1","1 (레몬)":"S:lemon-1","2 (오렌지)":"S:orange-2","5 (블루)":"S:blue-face","7 (실버)":"S:outer-run","6 (실버)":"S:silver-face"},"link":"https://ss-people0.github.io/ski-cctv/","alwaysClosed":[]};
 </script>
 <script>
 // 슬로프·리프트 운영 현황: CCTV 사이트가 모으는 slopes.json을 읽어 "지금 닫힌 곳"을 알려 준다.
