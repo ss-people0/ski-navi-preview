@@ -320,12 +320,12 @@ const N={}; function n(id,name,lat,lon,alias=[],zone=''){N[id]={id,name,lat,lon,
 n('dp','드래곤프라자',37.64398,128.67877,['곤돌라 승차장','스키하우스'],'메인'); n('redB','레드 리프트 승차장',37.644141,128.682012,['레드 베이스','레드 하단'],'메인'); n('redT','레드 정상',37.636166,128.683205,['레드 리프트 하차장'],'레드'); n('blueB','블루 리프트 승차장',37.640162,128.678024,['메가그린','메가그린 하단','그린 베이스','메가그린 베이스'],'그린'); n('blueT','블루 리프트 하차장',37.636408,128.682551,[],'레드'); n('goldB','골드 리프트 승차장',37.638567,128.687089,['골드 베이스','골드 하단','골드존'],'골드'); n('goldT','골드 정상',37.623949,128.686845,[],'골드'); n('bridgeB','브릿지 리프트 승차장',37.638657,128.686409,[],'골드'); n('bridgeT','브릿지 리프트 하차장',37.640494,128.683196,[],'레드'); n('yellowB','옐로우 리프트 승차장',37.644386,128.680630,['메인 베이스','옐로우 하단'],'메인'); n('yellowT','옐로우 정상',37.639981,128.680230,[],'레드'); n('newyellowB','뉴옐로우 리프트 승차장',37.643856,128.679371,[],'메인'); n('newyellowT','뉴옐로우 정상',37.640710,128.679171,[],'레드'); n('pinkB','핑크 리프트 승차장',37.644362,128.680791,[],'메인'); n('pinkT','핑크 정상',37.638692,128.680273,[],'레드'); n('newredB','뉴레드 리프트 승차장',37.6416386,128.681666,['뉴레드 하단','뉴레드 리프트'],'레드'); n('newredT','뉴레드 정상',37.637213,128.6825787,['뉴레드 리프트 하차장','뉴레드 슬로프 입구'],'레드'); n('megaB','뉴그린 리프트 승차장',37.640282,128.677613,['메가그린 리프트 승차장'],'그린'); n('megaT','뉴그린 리프트 하차장',37.636691,128.673461,['메가그린 정상'],'그린'); n('greenB','그린 리프트 승차장',37.641393,128.677367,[],'그린'); n('greenT','그린 리프트 하차장',37.637884,128.672413,[],'그린'); n('silverB','실버 리프트 승차장',37.639180,128.678063,[],'그린'); n('silverT','실버 정상',37.633264,128.675162,[],'그린'); n('newgoldB','뉴골드 리프트 승차장',37.638422,128.686668,[],'골드'); n('newgoldT','뉴골드 리프트 하차장',37.632140,128.685508,[],'골드'); n('gondT','곤돌라 하차장',37.611908,128.671878,['레인보우 정상','발왕산 정상','드래곤캐슬 곤돌라 하차장'],'정상'); n('rainB','레인보우 리프트 승차장',37.622524,128.663202,['레인보우 베이스'],'레인보우'); n('rainT','레인보우 리프트 하차장',37.611754,128.671330,[],'레인보우');
 n('pinkJoin','뉴레드·핑크 합류점',37.638766,128.6808493,[],'레드'); n('pinkMid','핑크 중단 갈림길',37.6411043,128.6812271,[],'레드');
 const E=[]; function e(from,to,name,kind,level,requires,source,confidence='A',detail='',cost=1){E.push({id:'e'+E.length,from,to,name,kind,level,requires,source,confidence,detail,cost});}
-const lift=(a,b,id,name,cost=1)=>e(a,b,name+' 리프트','lift',null,['L:'+id],'gps','A','승차 후 하차장으로 이동',cost);
+const lift=(a,b,id,name,cost=1,seats)=>e(a,b,name+' 리프트'+(seats?' ('+seats+'인승)':''),'lift',null,['L:'+id],'gps','A','승차 후 하차장으로 이동',cost);
 // 블루 리프트는 대기 시간이 있고 탑승이 길어 사잇길로 내려가는 쪽이 빠름(사용자 확인, 2026-12-04).
-[['redB','redT','red','레드'],['blueB','blueT','blue','블루',9],['goldB','goldT','gold','골드',5],['bridgeB','bridgeT','bridge','브릿지'],['yellowB','yellowT','yellow','옐로우'],['newyellowB','newyellowT','newyellow','뉴옐로우'],['pinkB','pinkT','pink','핑크'],['newredB','newredT','newred','뉴레드'],['megaB','megaT','mega','뉴그린'],['greenB','greenT','green','그린'],['silverB','silverT','silver','실버'],['newgoldB','newgoldT','newgold','뉴골드'],['rainB','rainT','rain','레인보우']].forEach(x=>lift(...x));
+[['redB','redT','red','레드',1,4],['blueB','blueT','blue','블루',9,2],['goldB','goldT','gold','골드',5,6],['bridgeB','bridgeT','bridge','브릿지',1,2],['yellowB','yellowT','yellow','옐로우',1,4],['newyellowB','newyellowT','newyellow','뉴옐로우',1,4],['pinkB','pinkT','pink','핑크',1,3],['newredB','newredT','newred','뉴레드',1,3],['megaB','megaT','mega','뉴그린',1,6],['greenB','greenT','green','그린',1,4],['silverB','silverT','silver','실버',1,4],['newgoldB','newgoldT','newgold','뉴골드',1,4],['rainB','rainT','rain','레인보우',1,4]].forEach(x=>lift(...x));
 // 3.6km를 운행하는 발왕산 관광케이블카의 상·하행 비용은 골드 리프트와 같은 5로 설정.
-e('dp','gondT','발왕산 관광케이블카','lift',null,['L:gondola'],'official','A','상행 탑승',5);
-e('gondT','dp','발왕산 관광케이블카 (하행)','lift',null,['L:gondola'],'field','B','사용자 확인(2026-12-04): 곤돌라를 타고 내려올 수 있다',5);
+e('dp','gondT','발왕산 관광케이블카 (8인승)','lift',null,['L:gondola'],'official','A','상행 탑승',5);
+e('gondT','dp','발왕산 관광케이블카 (8인승·하행)','lift',null,['L:gondola'],'field','B','사용자 확인(2026-12-04): 곤돌라를 타고 내려올 수 있다',5);
 const ski=(a,b,name,lv,ids,src='slopes',conf='A',detail='')=>e(a,b,name,'ski',lv,ids.map(x=>'S:'+x),src,conf,detail,2);
 ski('yellowT','yellowB','옐로우',0,['yellow']); ski('newyellowT','newyellowB','뉴옐로우',0,['newyellow'],'map','B'); ski('pinkT','pinkJoin','핑크 진입 연결',1,['pink'],'graph','B','공개 그래프의 핑크 하차장→합류점; 진입로 난이도 별도 미확인'); ski('newredT','pinkJoin','뉴레드 → 핑크 합류점',4,['newred'],'slopes','B','공식 설명 및 좌표 일치. 합류 이후에는 핑크 개방 필요'); ski('redT','redB','레드',5,['red']); ski('redT','redB','레드파라다이스',2,['redpara']); ski('redT','goldB','레드파라다이스 → 레드골드브릿지',2,['redpara','redgold'],'official','A','골드 방향 사잇길로 진입'); ski('blueT','goldB','레드파라다이스 → 레드골드브릿지',2,['redpara','redgold'],'official','A','공식 메가그린→골드 코스; 상단 연결 세부 좌표 미확보'); ski('blueT','redB','레드파라다이스',2,['redpara'],'bridge','B'); ski('redT','blueB','블루 슬로프',4,['blue'],'slopes','B','블루 상단 진입 연결 세부 좌표 미확보'); ski('blueT','blueB','블루',4,['blue']); ski('yellowT','blueB','옐로우 사잇길',0,['yellow','mega'],'official','A','사용자 확인(2026-12-04): 초급'); ski('newyellowT','blueB','옐로우 사잇길',0,['newyellow','mega'],'official','A','사용자 확인(2026-12-04): 초급'); ski('megaT','megaB','메가그린',1,['mega']); ski('greenT','greenB','메가그린',1,['mega'],'map','B'); ski('goldT','goldB','골드밸리',4,['goldvalley']); ski('goldT','goldB','골드환타스틱',3,['goldfantastic']); ski('goldT','redB','골드파라다이스 → 레드파라다이스',2,['goldpara','redpara'],'bridge','B'); ski('newgoldT','newgoldB','뉴골드',5,['newgold'],'map','B');
 // 실버 슬로프는 유료 대여라 사용자 지시로 경로에서 제외(2026-12-04), 실버 리프트·실버 파라다이스는 유지.
@@ -453,9 +453,9 @@ if(typeof module!=='undefined')module.exports=POI091;
 // WGS84 [longitude,latitude]. These are centerlines, not surveyed boundaries or verified travel tracks.
 const GEO_SOURCE='https://www.xionia.com/snow-atlas/piste-maps-r1/xionia-yongpyong-pistes-r1.geojson';
 const G=[
-['gondola','lift','곤돌라',null,376364815,[[128.678766,37.64398],[128.678535,37.642156],[128.67797,37.639328],[128.671877,37.611908]]],
-['gold','lift','골드 리프트',null,477491147,[[128.686845,37.623949],[128.687089,37.638567]]],
-['mega','lift','뉴그린 리프트',null,477491151,[[128.673461,37.636691],[128.675537,37.638586],[128.677613,37.640282]]],
+['gondola','lift','곤돌라 (8인승)',null,376364815,[[128.678766,37.64398],[128.678535,37.642156],[128.67797,37.639328],[128.671877,37.611908]]],
+['gold','lift','골드 리프트 (6인승)',null,477491147,[[128.686845,37.623949],[128.687089,37.638567]]],
+['mega','lift','뉴그린 리프트 (6인승)',null,477491151,[[128.673461,37.636691],[128.675537,37.638586],[128.677613,37.640282]]],
 ['fant2','ski','골드환타스틱',3,533191527,[[128.690915,37.634404],[128.690993,37.634646],[128.69085,37.635412],[128.689984,37.636547],[128.688163,37.637063],[128.687782,37.637291],[128.687136,37.638025]]],
 ['fant1','ski','골드환타스틱',3,533191528,[[128.687304,37.624098],[128.687723,37.624346],[128.687925,37.624682],[128.68798,37.627238],[128.688254,37.628594],[128.688575,37.629294],[128.688982,37.629673],[128.689125,37.6308],[128.690154,37.632821],[128.690529,37.633918],[128.690915,37.634404]]],
 ['val1','ski','골드밸리',4,533192155,[[128.686724,37.624257],[128.686417,37.625442],[128.686315,37.627198],[128.686542,37.628321],[128.686542,37.629089],[128.686745,37.629824],[128.68709,37.630518]]],
@@ -487,22 +487,22 @@ const G=[
 ['yellowrun','ski','옐로우',0,533406246,[[128.679462,37.640245],[128.679586,37.6436]]],
 ['yellowcross','link','메가그린 연결 후보',null,533406247,[[128.679925,37.640081],[128.679462,37.640245],[128.679181,37.640208],[128.678839,37.639703]]],
 ['newyellowrun','ski','뉴옐로우',0,533406248,[[128.679925,37.640081],[128.679998,37.64361]]],
-['rain','lift','레인보우 리프트',null,533413168,[[128.67133,37.611754],[128.663202,37.622524]]],
-['red','lift','레드 리프트',null,533419417,[[128.683205,37.636165],[128.682012,37.644141]]],
-['newgoldlift','lift','뉴골드 리프트',null,533419419,[[128.685508,37.63214],[128.686668,37.638422]]],
-['silver','lift','실버 리프트',null,533426025,[[128.675162,37.633264],[128.678063,37.639179]]],
+['rain','lift','레인보우 리프트 (4인승)',null,533413168,[[128.67133,37.611754],[128.663202,37.622524]]],
+['red','lift','레드 리프트 (4인승)',null,533419417,[[128.683205,37.636165],[128.682012,37.644141]]],
+['newgoldlift','lift','뉴골드 리프트 (4인승)',null,533419419,[[128.685508,37.63214],[128.686668,37.638422]]],
+['silver','lift','실버 리프트 (4인승)',null,533426025,[[128.675162,37.633264],[128.678063,37.639179]]],
 ['raincross1','link','레인보우 연결 후보',null,996680564,[[128.664333,37.618968],[128.666711,37.618902]]],
 ['raincross2','link','레인보우 연결 후보',null,996685257,[[128.66917,37.618804],[128.668347,37.618489],[128.666875,37.618792]]],
 ['redjoin','link','레드 상단 연결 후보',null,996685258,[[128.683046,37.636203],[128.683526,37.635452]]],
 ['redpara','ski','레드파라다이스',2,996685259,[[128.6835037,37.6354954],[128.6835601,37.6355668],[128.683671,37.6357381],[128.6837684,37.6358563],[128.6838323,37.6360103],[128.6838764,37.6361408],[128.6839723,37.6364562],[128.6839919,37.6365079],[128.6840471,37.6366218],[128.6840519,37.6366534],[128.6840313,37.6367694],[128.6840286,37.6368161],[128.6840621,37.6370245],[128.6840642,37.6370884],[128.6840415,37.6372202],[128.6840535,37.6372318],[128.6841744,37.6372996],[128.6842547,37.6373606],[128.6843256,37.6374371],[128.6843614,37.6374946],[128.6843748,37.6375245],[128.6843919,37.6375846],[128.6844037,37.637753],[128.684509,37.638239],[128.683993,37.638675],[128.683894,37.63895],[128.683105,37.639313],[128.682945,37.639507],[128.682696,37.640637],[128.6824148,37.6410658],[128.682285,37.641556],[128.681966,37.643205]]],
 ['pinkcross','link','핑크·옐로우 연결 후보',null,996685260,[[128.680873,37.639595],[128.680109,37.639855],[128.679925,37.640081]]],
-['green','lift','그린 리프트',null,1457094309,[[128.672413,37.637884],[128.677367,37.641393]]],
-['blue','lift','블루 리프트',null,1457094310,[[128.682551,37.636408],[128.678024,37.640162]]],
-['bridge','lift','브릿지 리프트',null,1464511412,[[128.686409,37.638657],[128.683196,37.640494]]],
-['yellow','lift','옐로우 리프트',null,1562973111,[[128.68063,37.644386],[128.68023,37.639981]]],
-['newred','lift','뉴레드 리프트',null,1562973114,[[128.682579,37.637213],[128.681666,37.641639]]]
-,['pink','lift','핑크 리프트',null,null,[[128.6807911386302,37.64436206229022],[128.68027294985504,37.63869196860492]]],
-['newyellow','lift','뉴옐로우 리프트',null,null,[[128.67937095712358,37.643855723541385],[128.67917102307308,37.64071034766191]]],
+['green','lift','그린 리프트 (4인승)',null,1457094309,[[128.672413,37.637884],[128.677367,37.641393]]],
+['blue','lift','블루 리프트 (2인승)',null,1457094310,[[128.682551,37.636408],[128.678024,37.640162]]],
+['bridge','lift','브릿지 리프트 (2인승)',null,1464511412,[[128.686409,37.638657],[128.683196,37.640494]]],
+['yellow','lift','옐로우 리프트 (4인승)',null,1562973111,[[128.68063,37.644386],[128.68023,37.639981]]],
+['newred','lift','뉴레드 리프트 (3인승)',null,1562973114,[[128.682579,37.637213],[128.681666,37.641639]]]
+,['pink','lift','핑크 리프트 (3인승)',null,null,[[128.6807911386302,37.64436206229022],[128.68027294985504,37.63869196860492]]],
+['newyellow','lift','뉴옐로우 리프트 (4인승)',null,null,[[128.67937095712358,37.643855723541385],[128.67917102307308,37.64071034766191]]],
 ['pinkBoardLink','link','핑크 중단→뉴레드 승차장',null,null,[[128.6812271,37.6411043],[128.6821172,37.6409946],[128.681666,37.6416386]]],
 ['redBoardLink','link','레드 중단→뉴레드 승차장',null,null,[[128.6821172,37.6409946],[128.681666,37.6416386]]],
 ['redparaBoardLink','link','레드파라다이스 중단→뉴레드 승차장',null,null,[[128.6824148,37.6410658],[128.681666,37.6416386]]],
@@ -849,14 +849,18 @@ const NaviMap = (() => {
   const LV_COLOR = ['#2fae6b', '#2fae6b', '#3d7be8', '#2b2d42', '#2b2d42', '#d94a4f'];
   const ROUTE_COLOR = '#7c6cf0', ACTIVE_COLOR = '#ff8a2b';
   const MIN_S = 0.07, MAX_S = 4, TAP_PX = 8, HIT_PX = 20;
+  const STATION_LABEL_MIN_S = 0.38;     // 승·하차장 이름표가 나타나는 확대 수준
+  const LIFT_LABEL_MIN_S = STATION_LABEL_MIN_S; // 승·하차장 이름표와 같은 확대 수준부터 리프트 이름표를 표시한다
+  const LIFT_LABEL_MIN_PX = 40;         // 화면에서 이보다 짧은 리프트 선은 확대할 때만 이름표를 표시한다
+  const ROUTE_LIFT_LABEL_MIN_S = 0.12;  // 경로에 포함된 리프트 이름표는 더 넓은 화면에서도 보이게 한다
 
   const cv = document.getElementById('map');
   const ctx = cv.getContext('2d');
   // a: 지도 회전 각도(라디안). 0 = 북쪽이 위, π = 남쪽이 위(정상 쪽이 남쪽인 스키장의 기본값).
   const view = { s: 0.15, tx: 0, ty: 0, a: Math.PI };
   let W = 0, H = 0, dpr = 1, fitMode = 'all', rafId = 0;
-  let snowPath, skiPaths, linkPath, liftPath, labels = [], stations = [];
-  let closedPaths = { ski: null, lift: null };
+  let snowPath, skiPaths, linkPath, liftPath, labels = [], liftLabels = [], stations = [];
+  let closedPaths = { ski: null, lift: null }, closedKeys = new Set();
   let route = null, activeStep = -1, endpoints = { from: null, to: null }, gps = null, selected = null, onTap = () => {};
   let bounds = null, baseView = null;
 
@@ -888,6 +892,28 @@ const NaviMap = (() => {
     return p;
   }
 
+  // 폴리라인의 비율 위치(t: 0~1)에서 월드 좌표와 단위 방향 벡터를 구한다
+  function sampleLine(wpts, t) {
+    let total = 0;
+    const segs = [];
+    for (let i = 1; i < wpts.length; i++) {
+      const dx = wpts[i][0] - wpts[i - 1][0], dy = wpts[i][1] - wpts[i - 1][1];
+      const len = Math.hypot(dx, dy);
+      if (len > 1e-6) { segs.push({ a: wpts[i - 1], dx, dy, len }); total += len; }
+    }
+    if (!segs.length) return null;
+    const target = total * t;
+    let acc = 0;
+    for (const seg of segs) {
+      if (acc + seg.len >= target || seg === segs[segs.length - 1]) {
+        const f = Math.max(0, Math.min(1, (target - acc) / seg.len));
+        return { w: [seg.a[0] + seg.dx * f, seg.a[1] + seg.dy * f], dir: [seg.dx / seg.len, seg.dy / seg.len], len: total };
+      }
+      acc += seg.len;
+    }
+    return null;
+  }
+
   function build() {
     snowPath = new Path2D();
     for (const poly of SNOW) for (const ring of poly) {
@@ -897,6 +923,7 @@ const NaviMap = (() => {
     const byLevel = {};
     const links = [], lifts = [];
     const seen = new Set();
+    labels = []; liftLabels = [];
     for (const g of Object.values(GM)) {
       // 난이도가 적힌 연결선(레인보우 상단 등)은 여러 슬로프가 같이 쓰는 윗부분이라 슬로프처럼 그린다
       if (g.kind === 'ski' || (g.kind === 'link' && g.level != null)) {
@@ -907,8 +934,20 @@ const NaviMap = (() => {
           const mid = g.coords[Math.floor(g.coords.length / 2)];
           labels.push({ text: g.name.replace(/\(.*\)/, ''), w: toW(mid[0], mid[1]), color: LV_COLOR[g.level ?? 2] });
         }
-      } else if (g.kind === 'lift') lifts.push(g.coords);
-      else links.push(g.coords);
+      } else if (g.kind === 'lift') {
+        lifts.push(g.coords);
+        const name = typeof g.name === 'string' ? g.name.trim() : '';
+        if (name && Array.isArray(g.coords) && g.coords.length >= 2) {
+          const wpts = g.coords.map((pt) => toW(pt[0], pt[1]));
+          const mid = sampleLine(wpts, 0.5);
+          if (mid) {
+            const samples = [0.5, 0.38, 0.62, 0.28, 0.72].map((t) => sampleLine(wpts, t)).filter(Boolean);
+            const rawStatus = typeof gStatus === 'function' ? gStatus(g) : null;
+            const statusKeys = [...new Set([...(Array.isArray(rawStatus) ? rawStatus : rawStatus ? [rawStatus] : []), 'L:' + g.id])];
+            liftLabels.push({ id: g.id, text: name, len: mid.len, wpts, samples, statusKeys });
+          }
+        }
+      } else links.push(g.coords);
     }
     skiPaths = Object.fromEntries(Object.entries(byLevel).map(([k, v]) => [k, pathOf(v)]));
     linkPath = pathOf(links);
@@ -992,12 +1031,25 @@ const NaviMap = (() => {
           if (i) { target.lineTo(x, y); spTarget.lineTo(x, y); } else { target.moveTo(x, y); spTarget.moveTo(x, y); }
         });
       }
-      route = { solid, dashed, steps, points: r.points };
+      const liftKeys = new Set();
+      const stepLiftKeys = [];
+      if (Array.isArray(r.steps)) {
+        r.steps.forEach((st, i) => {
+          if (st.kind !== 'lift' || !Array.isArray(st.edges)) return;
+          const ks = new Set();
+          for (const e of st.edges) for (const req of (e.requires || [])) { liftKeys.add(req); ks.add(req); }
+          stepLiftKeys[i] = ks;
+        });
+      } else if (Array.isArray(r.path)) {
+        for (const e of r.path) if (e.kind === 'lift') for (const req of (e.requires || [])) liftKeys.add(req);
+      }
+      route = { solid, dashed, steps, points: r.points, liftKeys, stepLiftKeys };
     }
     activeStep = -1; redraw();
   }
   // 지금 닫힌 슬로프·리프트(식별자 모음)를 지도에 회색으로 보여 준다. 현황을 모르면 빈 모음.
   function setClosed(keys) {
+    closedKeys = keys && keys.size ? new Set(keys) : new Set();
     const ski = [], lift = [];
     if (keys && keys.size) {
       for (const g of Object.values(GM)) {
@@ -1077,15 +1129,17 @@ const NaviMap = (() => {
 
   function drawLabelsAndMarkers() {
     const placed = [];
-    const text = (str, x, y, { font = '600 11px system-ui,sans-serif', color = '#4a4d6b', prio = false } = {}) => {
+    const collides = (box) => placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+    const text = (str, x, y, { font = '600 11px system-ui,sans-serif', color = '#4a4d6b', prio = false, strokeWidth = 3.5 } = {}) => {
       ctx.font = font;
       const w = ctx.measureText(str).width, h = 13;
       const box = [x - w / 2 - 2, y - h / 2 - 1, x + w / 2 + 2, y + h / 2 + 1];
-      if (!prio && placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
+      if (!prio && collides(box)) return false;
       placed.push(box);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.strokeText(str, x, y);
+      ctx.lineWidth = strokeWidth; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.strokeText(str, x, y);
       ctx.fillStyle = color; ctx.fillText(str, x, y);
+      return true;
     };
     const inView = (x, y) => x > -40 && y > -20 && x < W + 40 && y < H + 20;
     const roundRect = (x, y, w, h, r) => {
@@ -1096,12 +1150,94 @@ const NaviMap = (() => {
       ctx.font = '700 11px system-ui,sans-serif';
       const w = ctx.measureText(str).width + 22, h = 21;
       const box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
-      if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) return;
+      if (collides(box)) return;
       placed.push(box);
       roundRect(box[0], box[1], w, h, 10.5);
       ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#cdc7ea'; ctx.stroke();
       ctx.beginPath(); ctx.arc(box[0] + 10, y, 3.2, 0, Math.PI * 2); ctx.fillStyle = '#7c6cf0'; ctx.fill();
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#3d3a66'; ctx.fillText(str, box[0] + 17, y + 0.5);
+    };
+
+    // 승·하차장 점 좌표(리프트 이름표가 점 위를 덮지 않도록 피할 영역으로도 쓴다)
+    const stationScreen = [];
+    const stationDotBoxes = [];
+    for (const st of stations) {
+      const [x, y] = toScreen(st.w[0], st.w[1]);
+      if (!inView(x, y)) continue;
+      stationScreen.push([st, x, y]);
+      stationDotBoxes.push([x - 8, y - 8, x + 8, y + 8]);
+    }
+    // 지도 위 UI(범례·확대 버튼·출처)와 리프트 이름표가 겹치지 않게 비워 둔다
+    const uiBoxes = [
+      [0, 0, Math.min(220, W * 0.55), 44],
+      [W - 64, 0, W, 176],
+      [0, H - 22, W, H],
+    ];
+    // 리프트 이름표가 다른 리프트 선 위를 덮어 헷갈리지 않게 화면 좌표 선분을 미리 만든다
+    const liftScreenLines = liftLabels.map((lb) => [lb.id, lb.wpts.map((pt) => toScreen(pt[0], pt[1]))]);
+    const segHitsBox = (x1, y1, x2, y2, b) => {
+      if (Math.max(x1, x2) < b[0] || Math.min(x1, x2) > b[2] || Math.max(y1, y2) < b[1] || Math.min(y1, y2) > b[3]) return false;
+      let t0 = 0, t1 = 1;
+      const dx = x2 - x1, dy = y2 - y1;
+      for (const [p, q] of [[-dx, x1 - b[0]], [dx, b[2] - x1], [-dy, y1 - b[1]], [dy, b[3] - y1]]) {
+        if (Math.abs(p) < 1e-9) { if (q < 0) return false; }
+        else {
+          const r = q / p;
+          if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+          else { if (r < t0) return false; if (r < t1) t1 = r; }
+        }
+      }
+      return t0 <= t1;
+    };
+    const hitsOtherLift = (id, box) => liftScreenLines.some(([oid, pts]) => {
+      if (oid === id) return false;
+      for (let i = 1; i < pts.length; i++) if (segHitsBox(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], box)) return true;
+      return false;
+    });
+    const cRot = Math.cos(view.a), nRot = Math.sin(view.a);
+    const placeLiftLabel = (lb, { font, color, strokeWidth = 3.5, prio = false } = {}) => {
+      ctx.font = font;
+      const w = ctx.measureText(lb.text).width, h = 13;
+      const hw = w / 2, hh = h / 2;
+      const overlaps = (list, box) => list.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+      let fallback = null;
+      for (const sm of lb.samples) {
+        const [mx, my] = toScreen(sm.w[0], sm.w[1]);
+        if (!inView(mx, my)) continue;
+        const sx = cRot * sm.dir[0] - nRot * sm.dir[1], sy = nRot * sm.dir[0] + cRot * sm.dir[1];
+        const steep = Math.abs(sy) >= Math.abs(sx) * 0.55;
+        for (const side of [1, -1]) {
+          let x, y;
+          if (steep) {
+            const gap = 4 + Math.min(hh * Math.abs(sx / (sy || 1e-6)), 7);
+            x = mx + side * (hw + gap);
+            y = my;
+          } else {
+            const gap = 6 + Math.min(hw * Math.abs(sy / (sx || 1e-6)), 14);
+            x = mx;
+            y = my + side * (hh + gap);
+          }
+          if (x - hw < 8 || x + hw > W - 8 || y - hh < 10 || y + hh > H - 10) continue;
+          const box = [x - hw - 2, y - hh - 1, x + hw + 2, y + hh + 1];
+          if (overlaps(uiBoxes, box)) continue;
+          if (!fallback && !collides(box)) fallback = { x, y, box };
+          if (!collides(box) && !overlaps(stationDotBoxes, box) && !hitsOtherLift(lb.id, box)) {
+            placed.push(box);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.lineWidth = strokeWidth; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.strokeText(lb.text, x, y);
+            ctx.fillStyle = color; ctx.fillText(lb.text, x, y);
+            return true;
+          }
+        }
+      }
+      if (prio && fallback) {
+        placed.push(fallback.box);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = strokeWidth; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.strokeText(lb.text, fallback.x, fallback.y);
+        ctx.fillStyle = color; ctx.fillText(lb.text, fallback.x, fallback.y);
+        return true;
+      }
+      return false;
     };
 
     // 출발·도착 이름표는 가장 먼저 자리를 잡는다
@@ -1121,21 +1257,36 @@ const NaviMap = (() => {
       if (inView(x, y)) chip(c.text, x, c.atAnchor ? y - 24 : y);
     }
 
+    // 경로에 포함된 리프트 이름표는 슬로프·승하차장 이름표보다 먼저 자리를 잡아 가리지 않게 강조한다
+    const drawnRouteLifts = new Set();
+    if (route && route.liftKeys && route.liftKeys.size && view.s >= ROUTE_LIFT_LABEL_MIN_S) {
+      const actKeys = activeStep >= 0 ? route.stepLiftKeys[activeStep] : null;
+      for (const lb of liftLabels) {
+        if (!lb.statusKeys.some((k) => route.liftKeys.has(k))) continue;
+        const isAct = actKeys && lb.statusKeys.some((k) => actKeys.has(k));
+        placeLiftLabel(lb, {
+          font: '700 11px system-ui,sans-serif',
+          color: isAct ? '#c85a08' : '#5544d6',
+          strokeWidth: 4,
+          prio: true,
+        });
+        drawnRouteLifts.add(lb.id);
+      }
+    }
+
     if (view.s > 0.2) for (const lb of labels) {
       const [x, y] = toScreen(lb.w[0], lb.w[1]);
       if (inView(x, y)) text(lb.text, x, y, { color: lb.color });
     }
-    for (const st of stations) {
-      const [x, y] = toScreen(st.w[0], st.w[1]);
-      if (!inView(x, y)) continue;
+    for (const [st, x, y] of stationScreen) {
       const isSel = st.id === selected;
       ctx.beginPath(); ctx.arc(x, y, isSel ? 7 : 4.6, 0, Math.PI * 2);
       ctx.fillStyle = '#fff'; ctx.fill();
       ctx.lineWidth = isSel ? 3 : 2; ctx.strokeStyle = isSel ? ROUTE_COLOR : '#4a4d6b'; ctx.stroke();
-      if (view.s > 0.38 && !isSel) text(st.name, x, y + 14, { font: '600 10.5px system-ui,sans-serif', color: '#5a5d7a' });
+      if (view.s > STATION_LABEL_MIN_S && !isSel) text(st.name, x, y + 14, { font: '600 10.5px system-ui,sans-serif', color: '#5a5d7a' });
     }
 
-    // 이름 있는 건물·주차장·시설, 등고선 높이는 자리가 남을 때만
+    // 이름 있는 건물·주차장·시설은 일반 리프트 이름표보다 먼저 자리를 잡는다
     for (const lb of Scenery.labels) {
       if (view.s < lb.minS) continue;
       const [x, y] = toScreen(lb.w[0], lb.w[1]);
@@ -1143,6 +1294,19 @@ const NaviMap = (() => {
       if (lb.parking) text('P', x, y, { font: '800 11px system-ui,sans-serif', color: '#6b6797' });
       else text(lb.text, x, y, { font: '600 10.5px system-ui,sans-serif', color: '#6a5fa8' });
     }
+
+    // 일반 리프트 이름표: 일정 확대 이상에서 슬로프·승하차장·건물과 겹치지 않는 자리에만 그린다
+    if (view.s > LIFT_LABEL_MIN_S) {
+      for (const lb of liftLabels) {
+        if (drawnRouteLifts.has(lb.id) || lb.len * view.s < LIFT_LABEL_MIN_PX) continue;
+        const isClosed = closedKeys.size > 0 && lb.statusKeys.some((k) => closedKeys.has(k));
+        placeLiftLabel(lb, {
+          font: '600 10px system-ui,sans-serif',
+          color: isClosed ? '#9598b0' : '#636785',
+        });
+      }
+    }
+
     for (const lb of Scenery.contourLabels) {
       if (view.s < lb.minS) continue;
       const [x, y] = toScreen(lb.w[0], lb.w[1]);
@@ -1299,6 +1463,9 @@ const SlopeStatus = (() => {
     return 'off';
   }
 
+  // 행의 지금 시간대 상태. 용평·하이원은 day/night 칸, 지산은 줄마다 slot(주간·야간·심야)+state 라서 둘 다 읽는다.
+  const stateOf = (row, period) => row[period] ?? (row.slot?.includes(period === 'day' ? '주간' : '야간') ? row.state : undefined);
+
   function compute(file, now = new Date()) {
     const resort = (file.resorts || []).find((r) => r.id === STATUS_CFG.resortId);
     const t = kst(now);
@@ -1318,13 +1485,15 @@ const SlopeStatus = (() => {
       const open = new Set();
       for (const row of resort.slopes || []) {
         const key = aliases && Object.hasOwn(aliases, row.name) ? aliases[row.name] : SLOPE_KEY.get(row.name);
-        if (key && row[period] === 'CLOSE') closed.add(key);
-        if (grouped?.has(key) && row[period] === 'OPEN') open.add(key);
+        if (key && stateOf(row, period) === 'CLOSE') closed.add(key);
+        if (grouped?.has(key) && stateOf(row, period) === 'OPEN') open.add(key);
       }
       for (const key of open) closed.delete(key);
-      for (const row of resort.lifts || []) { const k = LIFT_KEY.get(row.name); if (k && row[period] === 'CLOSE') closed.add(k); }
+      for (const row of resort.lifts || []) { const k = LIFT_KEY.get(row.name); if (k && stateOf(row, period) === 'CLOSE') closed.add(k); }
     }
     for (const key of alwaysClosed) closed.add(key);
+    // sameAs: {따르는 키: 기준 키} — 기준이 닫히면 따르는 쪽도 닫힌다(D1과 같은 스위치로 묶는 선 등)
+    for (const [follower, leader] of Object.entries(STATUS_CFG.sameAs ?? {})) if (closed.has(leader)) closed.add(follower);
     return { known: true, period, closed, asOf: resort.fetchedAt, reason: '' };
   }
 
